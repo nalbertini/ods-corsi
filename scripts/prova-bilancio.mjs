@@ -313,6 +313,21 @@ console.log('\n11. i saldi delle casse, anno per anno')
   ok('prima che la cassa parta: saldo non disponibile, mai uno zero', [a24.inizio, a24.fine, a24.parteIl], [null, null, '2025-09-01'])
   const a26 = prova(() => m.bilancioAnno(r2, conDal, 2026, OGGI).saldi[0])
   ok('l\'anno dopo parte dal saldo di fine 2025', [a26.inizio, a26.dal], [10500, undefined])
+
+  // Una cassa che nell'anno non si è mossa e sta a zero non dice niente: nel bilancio non c'è.
+  const tre = [...due, { id: 'c3', nome: 'Carta', saldoIniziale: 0 }]
+  const nomi = (r, anno, cc = tre) => prova(() => m.bilancioAnno(r, cc, anno, OGGI).saldi.map((s) => s.nome))
+  ok('una cassa a zero e senza movimenti non compare nei saldi', nomi(righe, 2025), ['Cassa Contanti', 'Conto Corrente'])
+  const annullati = [...righe, entrata('2025-06-01', 7000, undefined, { cassaId: 'c3', annullato: true }), riga('2025-06-02', 'giroconto', 500, null, { cassaId: 'c2', cassaAId: 'c3', annullato: true })]
+  ok('…neanche se ha solo movimenti annullati', nomi(annullati, 2025), ['Cassa Contanti', 'Conto Corrente'])
+  const andataRitorno = [...righe, riga('2025-06-01', 'giroconto', 500, null, { cassaId: 'c2', cassaAId: 'c3' }), riga('2025-06-02', 'giroconto', 500, null, { cassaId: 'c3', cassaAId: 'c2' })]
+  ok('una cassa a zero con giroconti che si pareggiano compare', nomi(andataRitorno, 2025), ['Cassa Contanti', 'Conto Corrente', 'Carta'])
+  ok('una cassa con saldo ma senza movimenti nell\'anno compare', nomi([], 2025, [{ id: 'c3', nome: 'Carta', saldoIniziale: 2000 }]), ['Carta'])
+  ok('una cassa che si è mossa l\'anno prima e ora sta a zero compare solo quell\'anno', [nomi([entrata('2024-06-01', 100, undefined, { cassaId: 'c3' }), uscita('2024-07-01', 100, undefined, { cassaId: 'c3' })], 2024, tre.slice(2)), nomi([entrata('2024-06-01', 100, undefined, { cassaId: 'c3' }), uscita('2024-07-01', 100, undefined, { cassaId: 'c3' })], 2025, tre.slice(2))], [['Carta'], []])
+  const aSettembre = [{ id: 'c3', nome: 'Carta', saldoIniziale: 0, dal: '2025-09-01' }]
+  ok('una cassa partita a settembre con un solo movimento di luglio non compare: quel movimento non è suo', nomi([entrata('2025-07-01', 300, undefined, { cassaId: 'c3' })], 2025, aSettembre), [])
+  ok('…con un movimento da settembre in poi sì', nomi([entrata('2025-10-01', 300, undefined, { cassaId: 'c3' }), uscita('2025-10-02', 300, undefined, { cassaId: 'c3' })], 2025, aSettembre), ['Carta'])
+  ok('una cassa non ancora partita resta, con «saldo non disponibile»', nomi([], 2024, [{ id: 'c3', nome: 'Carta', saldoIniziale: 0, dal: '2025-09-01' }]), ['Carta'])
 }
 
 console.log('\n12. il foglio CSV')

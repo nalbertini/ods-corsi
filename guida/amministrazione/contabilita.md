@@ -517,6 +517,8 @@ Si vede:
   comparire due volte. Si controlla in MOVIMENTI.
 - I **saldi delle casse** al 1 gennaio e a fine anno. Per gli anni prima che la cassa
   partisse c'è scritto «saldo non disponibile», mai uno zero.
+  Una cassa che in quell'anno non ha avuto movimenti e sta a zero all'inizio e alla
+  fine non compare: nel bilancio restano solo le casse usate.
 
 **Esporta CSV** e **Esporta PDF** danno il foglio per il commercialista: le voci con
 l'anno prima, i totali e i saldi, con «per cassa» e la data di calcolo. Non
