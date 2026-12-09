@@ -192,8 +192,20 @@ export function bilancioAnno(righe: RigaMovimento[], casse: Cassa[], anno: numbe
     // Sul rapporto vero, non su quello arrotondato: il 50,4% è oltre metà anche se si scrive 50.
     provvisorio: usciteSospese * 2 > t.uscite,
     sovrapposizione: sovrapposizioneStorico(delPeriodo),
-    saldi: casse.map((c) => saldoCassa(c, righe, dal, al)),
+    saldi: casse.map((c) => saldoCassa(c, righe, dal, al)).filter((s, i) => usataNellAnno(casse[i], s, righe, dal, al)),
   }
+}
+
+/**
+ * Una cassa compare nel bilancio di un anno se in quell'anno ha movimenti validi o un saldo diverso da zero.
+ * Si contano i movimenti, non i totali: due giroconti che si pareggiano sono comunque un uso. Una cassa non
+ * ancora partita resta, col suo «saldo non disponibile».
+ */
+function usataNellAnno(cassa: Cassa, s: SaldoCassaAnno, righe: RigaMovimento[], dal: string, al: string): boolean {
+  // `inizio` null (non ancora partita) è diverso da zero: resta.
+  if (s.inizio !== 0 || s.fine !== 0) return true
+  // Come `residui`: i movimenti prima della partenza della cassa non sono suoi.
+  return filtraMovimenti(righe, { dal, al, cassaId: cassa.id }).some((r) => !cassa.dal || r.data >= cassa.dal)
 }
 
 /** Quanto è cambiato in percentuale, col segno: «+8%», «−10%». `null` se prima era zero (non si divide) o se è oltre il 999%. */

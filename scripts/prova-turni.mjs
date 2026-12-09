@@ -123,7 +123,10 @@ console.log('modalità prova: Psicomotricità, venerdì 6 novembre alle 17:00 (A
   await dati.segnaTutti(A, 'presente')
   ok('TUTTI PRESENTI in A: l\'ASSENTE di chi è presente in B resta salvato', p.memoria.segnate[A][y], 'assente')
   ok('e in A non è nell\'elenco', (await dati.dettaglio(A)).elenco.some((q) => q.id === y), false)
-  const freq = await p.creaSegreteriaProva().frequenze()
+  // Le frequenze guardano gli ultimi 30 giorni da adesso: l'orologio fermo alla sera di quelle lezioni, se no la prova scade col calendario.
+  const veroNow = Date.now
+  Date.now = () => new Date('2026-11-06T19:20:00').getTime()
+  const freq = await p.creaSegreteriaProva().frequenze().finally(() => (Date.now = veroNow))
   ok('frequenze: una presenza sola per chi è venuto ad A, e per chi è venuto a B', [freq.get(x)?.presenti, freq.get(y)?.presenti], [1, 1])
   await dati.segna(B, y, null)
   ok('tolta la presenza da B, in A torna ASSENTE', (await dati.dettaglio(A)).elenco.find((q) => q.id === y)?.stato, 'assente')
