@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <!-- Nell'app i font stanno in public/fonts; un canvas e' un Artifact e li puo' caricare solo da Google Fonts: stessi file, stessa licenza OFL. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  </style>
+</helmet>
+<!-- PROPOSTA: la scheda di Elena Bruno, CORSI. Nel riquadro di ogni corso il bollino dice fin quando vale: PAGATO FINO AL (verde, giallo nei 15 giorni prima), SCADUTO IL (rosso). Oggi e' il 10 dicembre 2026. Nomi inventati. -->
+<div style="display: flex; width: 1440px; min-height: 860px; background: #eef5fa">
+  <div style="width: 240px; flex-shrink: 0">
+    <dc-import name="Menu" tema="sito" attiva="ISCRITTI" numeri="" nome="Marco Rossi" ruolo="Segreteria" altezza="860px" hint-size="240px,860px"></dc-import>
+  </div>
+  <main style="display: flex; flex-direction: column; gap: 18px; flex: 1; min-width: 0; padding: 28px 36px">
+    <h1 style="margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.04em; line-height: 1">BRUNO ELENA</h1>
+    <dc-import name="SchedeIscritto" tema="sito" acceso="CORSI" segnoQuota="rosso" parolaQuota="CORSO SCADUTO" hint-size="100%,56px"></dc-import>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #46606f">OGGI</span>
+        <dc-import name="Stato" tema="sito" nome="JUDO ADULTI" sotto="dal 1 settembre 2026" tono="" bollino="PAGATO:verde" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <dc-import name="Stato" tema="sito" nome="PILATES" sotto="dal 1 dicembre 2026" tono="" bollino="PAGATO:verde" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <span style="font-size: 14px; color: #46606f">«PAGATO» non dice fino a quando: per saperlo bisogna aprire QUOTA E PAGAMENTI.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #46606f">PROPOSTA</span>
+        <dc-import name="Stato" tema="sito" nome="JUDO ADULTI" sotto="dal 1 settembre 2026" tono="" bollino="SCADUTO IL 30 NOVEMBRE:rosso" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <dc-import name="Stato" tema="sito" nome="PILATES" sotto="dal 1 dicembre 2026" tono="" bollino="PAGATO FINO AL 28 FEBBRAIO:verde" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: #46606f; padding-top: 8px">ALTRI CASI</span>
+        <dc-import name="Stato" tema="sito" nome="JUDO KIDS" sotto="dal 15 settembre 2026" tono="" bollino="PAGATO FINO AL 14 DICEMBRE:giallo" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <dc-import name="Stato" tema="sito" nome="LOTTA RAGAZZI" sotto="dal 10 settembre 2026" tono="" bollino="PAGATO FUORI APP FINO AL 30 GIUGNO:verde" tasto="Termina" pericolo="" hint-size="100%,72px"></dc-import>
+        <span style="font-size: 14px; color: #46606f">Pagato in parte, da controllare e con Satispay restano come oggi: lì la data non c'è o non vale ancora.</span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
