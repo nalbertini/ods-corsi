@@ -135,7 +135,13 @@ non CORSI e CONTATTO. Corsi e contatto si leggono nella scheda. Su un computer
 con lo schermo piccolo, col menu di lato, non c'è CONTATTO.
 
 La colonna **CORSI** ne mostra due e **+1**, **+2** per gli altri: tutti si
-leggono tenendoci sopra il mouse.
+leggono tenendoci sopra il mouse. Sotto i corsi c'è la scadenza più vicina
+della quota: **scaduto il 30 nov** o **da pagare** in rosso, **fino al 14 dic**
+in giallo se mancano 15 giorni o meno, in grigio se è più lontana. Un corso
+pagato in parte dice **mancano 30 €**, in giallo (rosso se è un annuale non
+chiuso entro il 31 dicembre). Tenendoci
+sopra il mouse si leggono le scadenze di tutti i corsi. Ordinando per **CORSI**
+vengono prima i rossi, poi le scadenze più vicine.
 
 La colonna **30 GIORNI** dice quanto è venuto ognuno nell'ultimo mese:
 `6/8` sono sei presenze su otto lezioni avute (i giustificati non contano),
@@ -394,7 +400,8 @@ scheda è disattivata, nessuno.
   scade da sola, e **Altro** → **Togli «pagata fuori dall’app»** la toglie prima (chiede conferma).
 - **PAGAMENTI** — lo storico di questa persona (vedi sotto): in cima quanto ha pagato in questa stagione; poi un elenco solo, dal più recente, con le ricevute (e i loro pagamenti sotto) e gli incassi senza ricevuta, col tag **Senza ricevuta**. Si vedono gli ultimi 5: **Mostra altre N** apre gli altri. Quelli di tutti sono in [CONTABILITÀ → MOVIMENTI](../amministrazione/contabilita.md#movimenti).
 - **ISCRIZIONI** — i corsi che fa, uno per riquadro, con da quando e se è
-  pagato. **Termina** la toglie da un corso: da domani non è più
+  pagato, e fino a quando: **PAGATO FINO AL 28 FEBBRAIO** (in giallo se mancano
+  15 giorni o meno), **SCADUTO IL 30 NOVEMBRE** in rosso. **Termina** la toglie da un corso: da domani non è più
   nell'appello, il registro resta. **+ Iscrivi a un corso…** → il corso →
   **Iscrivi** la aggiunge a un altro. Con la scheda disattivata non si
   iscrive: prima **Altro** → **Riattiva**.

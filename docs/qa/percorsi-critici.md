@@ -42,7 +42,7 @@ prova tiene stanno in «Scoperti», in fondo.
 | Ricevute e pagamenti | segreteria, amministrazione | quota o ricevuta sbagliata, ricevuta doppia | `prova:ricevuta`, `prova:segreteria`, `prova:pagamenti`, `prova:satispay`, `prova:righe-dovute`, `ricevute.sql`, `satispay.sql` | sì |
 | Bonifico collegato assegnato a quota e corsi | amministrazione, segreteria | bonifico contato due volte o fermo, quota sopra il listino, soldi persi | `prova:assegna-movimento`, `prova:assegna-da-soli`, `prova:pagamenti`, `prova:ricevuta`, `prova:pagato-prima`, `prova:schede-iscritto`, `assegna-movimento.sql`, `pagato-vecchio-programma.sql`, `vestiario-dal-bonifico.sql` | sì |
 | Più corsi (tetto 660 €) | amministrazione, segreteria, iscritto | tetto superato, corso da pagare o da controllare, doppio pagamento | `prova:assegna-movimento`, `prova:corsi-da-pagare`, `prova:corso-satispay`, `piu-corsi.sql` | sì |
-| Corsi da pagare | segreteria | corso scaduto che non si vede, sollecito a chi ha pagato | `prova:dafare`, `prova:corsi-da-pagare`, `prova:righe-dovute`, `prova:conteggi-dovuti`, `prova:cosa-manca`, `prova:filtri-iscritti`, `prova:scheda`, `prova:sollecito`, `prova:tessere`, `corso-archiviato-il.sql` | sì |
+| Corsi da pagare | segreteria | corso scaduto che non si vede, sollecito a chi ha pagato | `prova:dafare`, `prova:corsi-da-pagare`, `prova:righe-dovute`, `prova:conteggi-dovuti`, `prova:cosa-manca`, `prova:filtri-iscritti`, `prova:scheda`, `prova:sollecito`, `prova:scadenza-corsi`, `prova:tessere`, `corso-archiviato-il.sql` | sì |
 | Annuale a rate (la quota non è una rata) | segreteria, amministrazione | quota contata come rata, annuale scaduto non visto, versamento doppio | `prova:ricevuta`, `prova:corsi-da-pagare`, `prova:righe-dovute`, `annuale-tre-rate.sql` | sì |
 | Ricevuta per email alla famiglia | segreteria, amministrazione, famiglie | ricevuta all'indirizzo sbagliato o annullata che parte | `prova:ricevute-email`, `prova:edge`, `prova:cornice-mail`, `prova:avvisi-segreteria`, `ricevute-email.sql` | sì |
 | Documenti sulla carta intestata | segreteria, amministrazione, genitore | cifra coperta, voci perse fra le pagine | `prova:carta`, `prova:ricevuta`, `prova:compensi`, `prova:bilancio`, `prova:chiusura-pdf`, `prova:ore` | sì |
@@ -98,7 +98,7 @@ prova tiene stanno in «Scoperti», in fondo.
 | Messaggi d'errore (niente testo grezzo delle API) | tutti | testo in inglese o codice a video, nostro messaggio perso | `prova:guaio`, `prova:segreteria`, `prova:richieste`, `prova:iscritto-supabase`, `prova:certificato-iscritto`, `prova:iscrizione-passi` | sì |
 | Musica, timer, tablet di sala | istruttore, sala | lezione senza timer o musica | `prova:musica`, `prova:timer-istruttori`, `prova:mieitimer`, `prova:segreteria`, `prova:musica-file`, `prova:tablet`, `prova:scaletta`, `prova:strumenti`, `prova:anteprima`, `prova:discipline`, `musica.sql`, `categorie-esercizi.sql`, `discipline.sql`, `timer.sql`, `timer-lezioni.sql`, `tablet.sql` | sì |
 | Il Banco | segreteria | un guaio che non si vede | `prova:banco`, `prova:ruoli`, `prova:conteggi-dovuti`, `prova:look` | sì |
-| Scheda dell'iscritto a quattro schede | segreteria | un guaio nascosto su una scheda chiusa | `prova:scheda-iscritto`, `prova:schede-iscritto`, `prova:scheda` | sì |
+| Scheda dell'iscritto a quattro schede | segreteria | un guaio nascosto su una scheda chiusa | `prova:scheda-iscritto`, `prova:schede-iscritto`, `prova:scheda`, `prova:scadenza-corsi` | sì |
 | DA SISTEMARE nella scheda dell'iscritto | segreteria | ricevuta senza CF, minore come adulto, «in regola» falso, totale sbagliato | `prova:da-sistemare`, `prova:scheda-persona`, `prova:segreteria`, `prova:ricevuta` | sì |
 | Stato di quota e corsi, Segna/Togli nella scheda iscritto | segreteria | importo sbagliato sul timbro, quota segnata o tolta per errore | `prova:scheda`, `prova:schede-iscritto`, `prova:scheda-iscritto`, `prova:segreteria`, `prova:corsi-da-pagare` | sì |
 | Aspetto della segreteria e dell'amministrazione | segreteria, amministrazione | colori illeggibili, aspetto diverso dal sito | `prova:look`, `prova:menu`, `prova:banco`, `prova:sito-aspetto`, `prova:testi`, `prova:etichette-lezione`, `prova:segreteria`, `prova:richieste`, `prova:ricevuta`, `prova:pagamenti`, `prova:tessere`, `prova:certificati`, `prova:sito`, `prova:tema`, `prova:icone`, `scripts/prova-look.mjs` | sì |
@@ -197,6 +197,9 @@ quando arriva la prova.
 - Nucleo: titolare minorenne scritto con un `update` diretto (trigger
   `persone_nucleo_regole`).
 - `riprendiDaGoogle`.
+- Elenco ISCRITTI: la colonna CORSI con la scadenza e il suo colore (`Iscritti.tsx`,
+  `scadenzaCorsi`) e l'ordinamento per CORSI sono provati nella regola, non nel
+  `.tsx`. Solo collaudo a mano.
 - Area a tab: `conEsci` e `puo` stanno nel `.tsx`; il segno non guarda i corsi
   scaduti.
 - `cosaNonVaSegnalata`: «annullata» e «oltre 30 giorni», lato app.

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <!-- Nell'app i font stanno in public/fonts; un canvas e' un Artifact e li puo' caricare solo da Google Fonts: stessi file, stessa licenza OFL. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  </style>
+</helmet>
+<!-- Copiata da ods-design-system/PaginaSito.dc.html: ISCRITTI. PROPOSTA: la scadenza dei corsi sotto i nomi, CORSI ordinata per scadenza. Nomi inventati, oggi e' il 10 dicembre 2026. -->
+<div style="display: flex; width: 1440px; min-height: 900px; background: #eef5fa">
+  <div style="width: 240px; flex-shrink: 0">
+    <dc-import name="Menu" tema="sito" attiva="ISCRITTI" numeri="" nome="Giulia Ferri" ruolo="Segreteria" altezza="900px" hint-size="240px,900px"></dc-import>
+  </div>
+  <main style="display: flex; flex-direction: column; gap: 18px; flex: 1; min-width: 0; padding: 28px 36px">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.04em; line-height: 1">ISCRITTI</h1>
+        <span style="font-size: 14px; color: #46606f">203 persone attive · 7 certificati in scadenza.</span>
+      </div>
+      <dc-import name="Bottone" label="+ Nuovo iscritto" variante="pieno" contesto="segreteria" tema="sito" hint-size="170px,48px"></dc-import>
+    </div>
+    <dc-import name="FiltriIscritti" tema="sito" attivi="" corsiScaduti="{{ true }}" minorenni="{{ true }}" famiglie="{{ true }}" conti="SENZA CERTIFICATO VALIDO:70|DA PAGARE:22|CORSI SCADUTI:9|NON IN REGOLA:81|MINORENNI:64" hint-size="100%,110px"></dc-import>
+        <div role="table" style="display: flex; flex-direction: column">
+      <dc-import name="TestataTabella" tema="sito" colonne="NOME|FAMIGLIA|CERTIFICATO|QUOTA|CORSI|CONTATTO|30 GIORNI" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" ordinata="CORSI" hint-size="100%,40px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Bruno Elena" corsi="Judo adulti, Pilates" contatto="338 727 9888" bollini="ok:ok" quota="ok:ok" frequenza="2/7" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="" scadenza="scaduto il 30 nov:rosso" scadenze="Judo adulti scaduto il 30 novembre 2026 · Pilates fino al 28 febbraio 2027" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Esposito Giulia" corsi="Lotta 2" contatto="338 727 9888" bollini="Scaduto:rosso" quota="Da pagare:rosso" frequenza="0/1" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="titolare" cognome="Esposito" scadenza="da pagare:rosso" scadenze="Lotta 2 da pagare" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Bianchi Sofia" corsi="Judo kids" contatto="338 727 9888" bollini="Non serve:nota" quota="ok:ok" frequenza="6/8" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ true }}" famiglia="Bianchi Marco" cognome="Bianchi" scadenza="fino al 14 dic:giallo" scadenze="Judo kids fino al 14 dicembre 2026" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Conti Sara" corsi="Pesistica e Mobility" contatto="338 727 9888" bollini="Manca:rosso" quota="ok:ok" frequenza="5/8" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="" scadenza="fino al 21 dic:giallo" scadenze="Pesistica e Mobility fino al 21 dicembre 2026" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Moretti Paolo" corsi="Karate ragazzi" contatto="338 727 9888" bollini="Senza data:giallo" quota="ok:ok" frequenza="6/8" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="" scadenza="fino al 15 mar:nota" scadenze="Karate ragazzi fino al 15 marzo 2027" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Bianchi Marco" corsi="Judo 3" contatto="338 727 9888" bollini="ok:ok" quota="ok:ok" frequenza="9/9" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="titolare" cognome="Bianchi" scadenza="fino al 31 mar:nota" scadenze="Judo 3 fino al 31 marzo 2027" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Colombo Luca" corsi="Lotta ragazzi" contatto="338 727 9888" bollini="Scaduto:rosso" quota="ok:ok" frequenza="11/12" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ true }}" famiglia="" scadenza="fino al 30 giu:nota" scadenze="Lotta ragazzi fino al 30 giugno 2027 (annuale)" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,62px"></dc-import>
+      <dc-import name="RigaIscritto" tema="sito" nome="Ricci Sofia" corsi="Pilates" contatto="338 727 9888" bollini="ok:ok" quota="Tessera da fare:giallo" frequenza="7/8" poco="{{ false }}" proposta="{{ true }}" colonnaFamiglia="{{ true }}" piu="" minorenne="{{ false }}" famiglia="" griglia="minmax(0, 1fr) 150px 150px 120px minmax(0, 1.2fr) 150px 80px" hint-size="100%,50px"></dc-import>
+    </div>
+    <span style="font-size: 14px; line-height: 1.45; color: #46606f">Sotto i corsi la scadenza più vicina fra quelli pagati: rossa se è passata (o se il corso è da pagare), gialla se arriva entro 15 giorni, grigia altrimenti. Con più corsi la più vicina; tutte nel suggerimento al passaggio del mouse. CORSI si ordina per scadenza: prima le rosse, poi le gialle, poi le altre, in fondo chi non ha corsi a pagamento. Nessuna colonna nuova: la tabella resta com'è.</span>
+  </main>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

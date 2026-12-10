@@ -395,6 +395,8 @@
 /* Col filtro Corsi scaduti si legge tutto quel che è da sollecitare: niente puntini. */
 .sg-cella-corsi[data-a-capo] { white-space: normal; }
 .sg-cella-piu { margin-left: 6px; color: var(--dim); }
+/* La scadenza più vicina dei corsi, sotto i nomi (scadenzaCorsi). */
+.sg-cella-scadenza { display: block; margin-top: 2px; }
 .sg-cella-contatto { font-size: 13px; color: var(--sec); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-cella-contatto[data-manca] { color: var(--rosso-testo); }
 .sg-icona-contatto { display: inline-flex; margin-right: 6px; vertical-align: -2px; color: var(--dim); }
