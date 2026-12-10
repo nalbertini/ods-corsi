@@ -11,9 +11,11 @@ $$;
 alter role authenticator login password 'prova';
 grant anon, authenticated, service_role to authenticator;
 
--- Chi sta in segreteria: l'utente del token che firma la prova.
+-- Chi sta in segreteria: l'utente del token che firma la prova. Ha anche
+-- l'amministrazione, come in palestra chi cura i conti: senza, i casi di
+-- CONTABILITÀ si fermano alla porta (`contabilita_porta`).
 insert into auth.users (id, email) values ('5e5e5e5e-0000-0000-0000-000000000001', 'segreteria@ods.prova');
-insert into persone (nome, cognome, ruolo, email, utente_id)
-values ('Sara', 'Segreteria', 'staff', 'segreteria@ods.prova', '5e5e5e5e-0000-0000-0000-000000000001');
+insert into persone (nome, cognome, ruolo, anche_amministrazione, email, utente_id)
+values ('Sara', 'Segreteria', 'staff', true, 'segreteria@ods.prova', '5e5e5e5e-0000-0000-0000-000000000001');
 
 notify pgrst, 'reload schema';

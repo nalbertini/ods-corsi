@@ -2012,6 +2012,7 @@ export function creaSegreteriaSupabase(db: SupabaseClient): DatiSegreteria {
       const r = await tutteLeRighe((prima, ultima) => db.from('movimenti_stampati').select('riga, impronta, il, chi:persone!da ( nome, cognome )').order('riga').range(prima, ultima))
       // Senza 169 MOVIMENTI si apre come prima, senza la casella.
       if (nonCeAncora(r.error)) return null
+      // Per Supabase l'incorporato `chi` è un array o un oggetto: con la chiave esterna `da` è un oggetto solo.
       const righe = ok(r) as unknown as Array<{ riga: string; impronta: string; il: string; chi: { nome: string; cognome: string } | null }>
       return new Map(righe.map((x) => [x.riga, { impronta: x.impronta, il: x.il, ...(x.chi ? { da: nome(x.chi) } : {}) }]))
     },

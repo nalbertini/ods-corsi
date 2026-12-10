@@ -450,6 +450,13 @@
 .sg-riga-prima[data-scelta='true'] { box-shadow: inset 4px 0 0 var(--giallo-testo); }
 /* Chi ha scelto delle righe: il conto e il tasto restano in vista in fondo allo schermo, mentre si scorre. */
 .sg-barra-scelta { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; background: var(--surface); border: 2px solid var(--giallo); }
+.sg-barra-tasti { gap: 10px; flex-wrap: wrap; margin-left: auto; }
+/* Sul telefono i tasti a capo facevano la barra alta un terzo dello schermo: stanno su una riga che scorre di lato. */
+@media (max-width: 600px) {
+  .sg-barra-scelta { gap: 4px 10px; padding: 8px 10px; }
+  .sg-barra-tasti { flex: 1 1 100%; flex-wrap: nowrap; margin-left: 0; overflow-x: auto; }
+  .sg-barra-tasti > * { flex: none; }
+}
 /* Sotto la descrizione: la causale dell'incasso; sul telefono, davanti, anche data, voce e cassa che lì non hanno la loro colonna. */
 /* Al computer voce e dettaglio stanno su una riga, tagliata con «…»: la riga resta di due righe di testo, il resto è nel dettaglio. */
 .sg-sotto-movimento { display: block; font-size: 13px; color: var(--sec); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -877,8 +884,6 @@ summary.sg-riga-elenco::-webkit-details-marker { display: none; }
   .sg-riga-pagamento-tab, .sg-riga-residuo, .sg-riga-residuo[data-senza-contatto] { grid-template-columns: minmax(0, 1fr) auto; }
   .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
   .sg-riga-movimento > :not(:first-child):not(:nth-child(3)) { display: none; }
-  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr) 72px; }
-  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento > .sg-stampato { display: flex; }
   .sg-solo-telefono { display: inline; }
   .sg-lista-testa.sg-riga-movimento { display: none; }
   .sg-riga-pagamento-tab > :not(:nth-child(2)):not(:last-child), .sg-riga-residuo > :not(:first-child):not(:nth-child(5)) { display: none; }

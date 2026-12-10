@@ -38,7 +38,8 @@
 <script data-dc-script data-props='{"titolo":{"editor":"text","default":"2 SCELTI"},"sotto":{"editor":"text","default":"uscite · − 396,40 €"},"misto":{"editor":"boolean","default":false},"collega":{"editor":"boolean","default":false},"scollega":{"editor":"boolean","default":false},"soloPrima":{"editor":"text","default":"SOLO LE 4 ENTRATE"},"soloSeconda":{"editor":"text","default":"SOLO LE 2 USCITE"},"$preview":{"width":720,"height":80}}'>
 // Riproduzione di `.sg-barra-scelta` (src/styles.css) e della barra «N scelti» di `Movimenti` (Contabilita.tsx): sticky in fondo
 // all'elenco, bordo 2px `giallo`, fondo `surface`, padding 12px 14px. Titolo Saira 22px 700 (oblique come `.ob`), la frase sotto
-// 14px `sec`, i tasti a destra. Con entrate e uscite scelte insieme CAMBIA VOCE non c'è: ci sono SOLO LE N ENTRATE / SOLO LE N USCITE.
+// 14px `sec`, i tasti a destra (`.sg-barra-tasti`). Sotto i 600px padding 8px 10px e i tasti su una riga sola che scorre di lato;
+// con un avviso in basso la barra sale di 96px, sopra il suo posto. Con entrate e uscite scelte insieme CAMBIA VOCE non c'è: ci sono SOLO LE N ENTRATE / SOLO LE N USCITE.
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
