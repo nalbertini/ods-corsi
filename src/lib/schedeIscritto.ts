@@ -2,7 +2,7 @@
 // riquadro con lo stato in grande, il dettaglio sotto e i tasti a destra. Qui
 // le parole dei riquadri, perché si provano senza browser.
 import { riassunto, type PagamentoDiretto } from './pagamenti'
-import { type StatoCorso } from './corsiDaPagare'
+import { inScadenzaCorso, type StatoCorso } from './corsiDaPagare'
 import { stagioneDi } from './costi'
 import { euro, type Ricevuta } from './ricevute'
 import { dataLunga } from './sala'
@@ -99,8 +99,13 @@ const BOLLINI: Record<StatoCorso['come'], [string, 'verde' | 'rosso' | 'giallo']
   da_pagare: ['DA PAGARE', 'rosso'],
 }
 
-export function bollinoCorso(s: StatoCorso): { parola: string; tono: 'verde' | 'rosso' | 'giallo' } {
+/** Il bollino del corso nella scheda CORSI, con la data: «PAGATO FINO AL 28 FEBBRAIO», giallo se scade entro 15 giorni. */
+export function bollinoCorso(s: StatoCorso, oggi: string): { parola: string; tono: 'verde' | 'rosso' | 'giallo' } {
   const [parola, tono] = BOLLINI[s.come]
+  if (!s.al) return { parola, tono }
+  const al = dataLunga(s.al, false).toUpperCase()
+  if (s.come === 'pagato' || s.come === 'fuori_app') return { parola: `${parola} FINO AL ${al}`, tono: inScadenzaCorso(s.al, oggi) ? 'giallo' : tono }
+  if (s.come === 'scaduto' || s.come === 'fuori_scaduto') return { parola: `SCADUTO IL ${al}`, tono }
   return { parola, tono }
 }
 

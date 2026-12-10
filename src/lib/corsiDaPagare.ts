@@ -221,3 +221,51 @@ export function testoCorsoBreve(s: StatoCorso): string {
   return `${s.corso}: ${dopo}`
 }
 
+
+/** Gialla, cioè in scadenza, una quota che finisce entro questi giorni da oggi. */
+export const GIORNI_IN_SCADENZA = 15
+
+const numeroGiorno = (g: string) => {
+  const [a, m, d] = g.split('-').map(Number)
+  return Date.UTC(a, m - 1, d) / 86_400_000
+}
+
+/** Un corso pagato fino al giorno `al` scade entro 15 giorni (non ancora finito). */
+export const inScadenzaCorso = (al: string, oggi: string) => al >= oggi && numeroGiorno(al) - numeroGiorno(oggi) <= GIORNI_IN_SCADENZA
+
+const MESI_BREVI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
+const dataCorta = (g: string) => `${Number(g.slice(8, 10))} ${MESI_BREVI[Number(g.slice(5, 7)) - 1]}`
+
+export interface ScadenzaCorsi {
+  /** Corta, sotto i nomi dei corsi: «fino al 14 dic», «scaduto il 30 nov», «da pagare». */
+  testo: string
+  tono: 'rosso' | 'giallo' | 'nota'
+  /** Tutte, una per corso, per il title. */
+  titolo: string
+  /** Per ordinare la colonna CORSI: prima i rossi, poi la data più vicina. */
+  ordine: string
+}
+
+const ROSSI: ComeCorso[] = ['scaduto', 'fuori_scaduto', 'da_pagare']
+const CON_DATA: ComeCorso[] = ['pagato', 'fuori_app']
+// Un annuale pagato in parte e non chiuso entro il 31 dicembre è rosso come in `dettaglioCorso`.
+const eRosso = (s: StatoCorso) => ROSSI.includes(s.come) || (s.come === 'in_parte' && !!s.oltre)
+
+/**
+ * La scadenza più vicina dei corsi di una persona, per l'elenco ISCRITTI: fra un corso
+ * e l'altro la segreteria deve vedere subito chi è scaduto o sta per scadere.
+ * null se nessun corso ha una scadenza da dire (Satispay senza data, da controllare).
+ */
+export function scadenzaCorsi(stati: StatoCorso[] | undefined, oggi: string): ScadenzaCorsi | null {
+  const conScadenza = (stati ?? []).filter((s) => ROSSI.includes(s.come) || s.come === 'in_parte' || (CON_DATA.includes(s.come) && s.al))
+  if (!conScadenza.length) return null
+  // Prima i rossi, i da pagare senza data in cima; poi i pagati in parte, poi la data più vicina.
+  const chiave = (s: StatoCorso) => (eRosso(s) ? `0 ${s.al ?? ''}` : s.come === 'in_parte' ? `1 ${oggi}` : `1 ${s.al}`)
+  const prima = [...conScadenza].sort((a, b) => chiave(a).localeCompare(chiave(b)))[0]
+  // Il pagato in parte dice quanto manca: «fino al» si leggerebbe come pagato.
+  const dice = (s: StatoCorso, data: (g: string) => string) =>
+    s.come === 'in_parte' ? `mancano ${euroBreve(s.mancano ?? 0)}` : !s.al ? 'da pagare' : ROSSI.includes(s.come) ? `scaduto il ${data(s.al)}` : `fino al ${data(s.al)}`
+  const tono = eRosso(prima) ? 'rosso' : prima.come === 'in_parte' || inScadenzaCorso(prima.al ?? '', oggi) ? 'giallo' : 'nota'
+  const titolo = conScadenza.map((s) => `${s.corso} ${dice(s, dataLunga)}`).join(' · ')
+  return { testo: dice(prima, dataCorta), tono, titolo, ordine: chiave(prima) }
+}
