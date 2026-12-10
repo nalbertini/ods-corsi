@@ -4,7 +4,7 @@
  * schermo sta qui: il foglio del RASD, lo stato di una persona per ente, le
  * parole nella tabella ISCRITTI, l'incrocio con le iscrizioni e i motivi di
  * un'import che non si può fare. L'import ha le stesse regole di `importa_tessere`
- * in `61-tessere.sql` (in prova: `importaTessereProva`): se cambia una, cambia l'altra.
+ * in `61-tessere.sql`, rifatto da `170-tessere-rasd-sostituisce.sql` (in prova: `importaTessereProva`): se cambia una, cambia l'altra.
  * L'incrocio sta solo qui: il database non ne ha una copia.
  */
 
@@ -289,18 +289,24 @@ const TIPI: TipoTessera[] = ['praticante', 'agonista', 'dirigente', 'tecnico', '
  * L'import dal foglio come lo fa `importa_tessere`, per la modalità prova:
  * aggancia la persona dal codice fiscale E dallo stesso nome, non crea
  * nessuno, non ripete una tessera che c'è già (neanche dentro lo stesso
- * foglio) e dice cosa scriverebbe. Le righe che non vanno finiscono in
+ * foglio) e dice cosa scriverebbe. Una tessera a mano con la stessa chiave (la
+ * spunta di un rinnovo in ISCRITTI) la sostituisce quella del RASD: è in
+ * `sostituite`, da togliere, e conta fra le nuove. Le righe che non vanno finiscono in
  * `non_abbinate` col motivo.
  */
 export function importaTessereProva(
   righe: Array<Omit<RigaRasd, 'tipo'> & { tipo: string }>,
   schede: Array<{ personaId: string; nome: string; cognome: string; codiceFiscale?: string }>,
-  esistenti: Array<Pick<TesseraSeg, 'personaId' | 'ente' | 'tipo' | 'dal' | 'al'>>,
-): { esito: EsitoImportTessere; daScrivere: Array<Omit<TesseraSeg, 'id'> & { personaId: string; codice: string }> } {
+  esistenti: Array<Pick<TesseraSeg, 'id' | 'personaId' | 'ente' | 'tipo' | 'dal' | 'al' | 'origine'>>,
+): { esito: EsitoImportTessere; daScrivere: Array<Omit<TesseraSeg, 'id'> & { personaId: string; codice: string }>; sostituite: string[] } {
   if (righe.length > 2000) throw new Error('Il foglio ha più di 2000 righe: dividilo in due')
   const non_abbinate: EsitoImportTessere['non_abbinate'] = []
   const daScrivere: Array<Omit<TesseraSeg, 'id'> & { personaId: string; codice: string }> = []
-  const viste = new Set(esistenti.map((t) => `${t.personaId}|${t.ente}|${t.tipo}|${t.dal}`))
+  const chiaveDi = (t: Pick<TesseraSeg, 'personaId' | 'ente' | 'tipo' | 'dal'>) => `${t.personaId}|${t.ente}|${t.tipo}|${t.dal}`
+  // Come `importa_tessere`: una tessera a mano con la stessa chiave non è «già presente», la sostituisce quella del RASD.
+  const aMano = new Map(esistenti.filter((t) => t.origine === 'manuale' && t.id).map((t) => [chiaveDi(t), t.id!]))
+  const viste = new Set(esistenti.filter((t) => !aMano.has(chiaveDi(t))).map(chiaveDi))
+  const sostituite: string[] = []
   let gia = 0
   // Una data che non c'è (30 febbraio) il database la rifiuta: Date la sposterebbe a marzo, quindi si rilegge.
   const dataVera = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d && d >= '2000-01-01' && d <= '2100-12-31'
@@ -325,9 +331,11 @@ export function importaTessereProva(
       continue
     }
     viste.add(chiave)
+    const vecchia = aMano.get(chiave)
+    if (vecchia) sostituite.push(vecchia)
     daScrivere.push({ personaId: chi.personaId, ente, tipo: r.tipo as TipoTessera, codice, dal: r.dal, al: r.al, origine: 'rasd' })
   }
-  return { esito: { nuove: daScrivere.length, gia_presenti: gia, non_abbinate, scritto: false }, daScrivere }
+  return { esito: { nuove: daScrivere.length, gia_presenti: gia, non_abbinate, scritto: false }, daScrivere, sostituite }
 }
 
 /** L'ente scritto da chi usa l'app: in maiuscolo, o niente se è vuoto. */
@@ -396,12 +404,24 @@ export function timbroTessera(
   return { tono: 'rosso', parola: peggiore.stato === 'manca' ? 'NO TESSERA' : 'SCADUTA', righe }
 }
 
+/** Gli anni delle caselle di ISCRITTI: da ottobre le federazioni rinnovano per l'anno dopo, e c'è anche quello. */
+export function anniTessere(oggi: string): string[] {
+  const anno = Number(oggi.slice(0, 4))
+  return Number(oggi.slice(5, 7)) >= 10 ? [String(anno), String(anno + 1)] : [String(anno)]
+}
+
+/** Il giorno su cui si leggono e si spuntano le caselle di un anno: oggi per quello in corso, il 1° gennaio per quello dopo. */
+export const giornoTessere = (anno: string, oggi: string) => (anno === oggi.slice(0, 4) ? oggi : `${anno}-01-01`)
+
+/** L'anno scelto se c'è ancora fra quelli di oggi, se no il primo: con la pagina aperta a cavallo dell'anno non si scrivono tessere dell'anno passato. */
+export const annoTessereValido = (scelto: string, oggi: string) => (anniTessere(oggi).includes(scelto) ? scelto : anniTessere(oggi)[0])
+
 /** Gli enti con la loro casella in ISCRITTI: la segreteria spunta chi ha rinnovato sul sito della federazione. */
 export const ENTI_CASELLE = ['FIPE', 'FIJLKAM'] as const
 
 /**
  * La casella di un ente in ISCRITTI: spuntata se una tessera da atleta di
- * quell'ente vale oggi. Una dal RASD la ferma (si cambia solo dalla scheda);
+ * quell'ente vale il giorno `oggi` (quello di `giornoTessere`: oggi, o il 1° gennaio dell'anno dopo). Una dal RASD la ferma (si cambia solo dalla scheda);
  * togliendo la spunta si tolgono le tessere a mano che la tengono accesa.
  */
 export function casellaTessera(tessere: Array<Pick<TesseraSeg, 'id' | 'ente' | 'tipo' | 'dal' | 'al' | 'origine'>>, ente: string, oggi: string): { spuntata: boolean; daRasd: boolean; daTogliere: string[] } {
@@ -410,7 +430,7 @@ export function casellaTessera(tessere: Array<Pick<TesseraSeg, 'id' | 'ente' | '
   return { spuntata: valide.length > 0, daRasd, daTogliere: daRasd ? [] : valide.flatMap((t) => (t.id ? [t.id] : [])) }
 }
 
-/** La tessera che crea la spunta: da praticante, da oggi al 31 dicembre, col codice «—» (il numero vero sta sul sito della federazione). */
+/** La tessera che crea la spunta: da praticante, dal giorno di `giornoTessere` al 31 dicembre, col codice «—» (il numero vero sta sul sito della federazione). */
 export const tesseraDaSpunta = (personaId: string, ente: string, oggi: string): { personaId: string; ente: string; tipo: TipoTessera; codice: string; dal: string; origine: 'manuale' } => ({ personaId, ente, tipo: 'praticante', codice: '—', dal: oggi, origine: 'manuale' })
 
 /** La tessera che ANNULLA rimette dopo una spunta tolta: la stessa, numero compreso (il «—» non lo ricostruirebbe). */
