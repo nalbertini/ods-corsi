@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.262.1 — 10 dicembre 2026
+
+### Risolto
+
+- Sul telefono la barra dei movimenti scelti è più bassa e l'avviso non la copre
+
 ## 0.262.0 — 10 dicembre 2026
 
 ### Novità
