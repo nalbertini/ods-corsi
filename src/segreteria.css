@@ -906,7 +906,7 @@ summary.sg-riga-elenco::-webkit-details-marker { display: none; }
 /* ISCRITTI passa alla vista stretta già a 1200 px: con FAMIGLIA le colonne fisse lascerebbero a NOME pochi pixel. */
 @media (max-width: 1200px) {
   .sg-riga-iscritti, .sg-riga-iscritti[data-sollecito] { grid-template-columns: minmax(0, 1fr) 130px 110px 80px; gap: 10px; }
-  /* FAMIGLIA va sotto il nome (`sg-sotto-nome`): la colonna sparisce, e con lei FIPE, FIJLKAM (si cambiano dalla scheda), CORSI e CONTATTO. */
+  /* FAMIGLIA e la scadenza dei corsi vanno sotto il nome (`sg-sotto-nome`): spariscono le colonne FAMIGLIA, FIPE, FIJLKAM (si cambiano dalla scheda), CORSI e CONTATTO. */
   .sg-riga-iscritti > :nth-child(3), .sg-riga-iscritti > :nth-child(4) { display: flex; }
   .sg-riga-iscritti > :nth-child(2), .sg-riga-iscritti > .sg-cella-tessera, .sg-riga-iscritti > :nth-child(7), .sg-riga-iscritti > :nth-child(8) { display: none; }
   .sg-riga-iscritti .sg-cella-sollecito { grid-column: 1 / -1; align-items: stretch; padding-top: 0; padding-bottom: 8px; }

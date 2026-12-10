@@ -619,10 +619,11 @@ export function Iscritti({
                       ))}
                       {tel.altri && <span className="sg-stato-altri">{tel.altri}</span>}
                     </span>
-                    {/* Sotto i 1000 px la colonna FAMIGLIA non c'è: la famiglia va sotto il nome. */}
-                    {fam && (
+                    {/* Sotto i 1200 px FAMIGLIA e CORSI non ci sono: la famiglia e la scadenza più vicina vanno sotto il nome. */}
+                    {(fam || scadenza) && (
                       <span className="sg-sotto-nome">
-                        <span className="sg-cella-famiglia"><CellaFamiglia p={p} f={fam} onApri={apriTitolare} /></span>
+                        {fam && <span className="sg-cella-famiglia"><CellaFamiglia p={p} f={fam} onApri={apriTitolare} /></span>}
+                        {scadenza && <SegnoStato tono={scadenza.tono} parola={scadenza.testo} title={scadenza.titolo} />}
                       </span>
                     )}
                   </span>

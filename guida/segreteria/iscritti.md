@@ -128,8 +128,9 @@ nome, a parole intere che dicono di cosa parlano: **Manca il certificato**,
 **Certificato: scade il 12/11**. Si vedono solo le cose da
 fare, al massimo due, prima quelle in rosso; se ce ne sono di più segue
 **+1 altro** o **+2 altri** in grigio, e il resto si legge nella scheda. Se è
-tutto a posto c'è un solo **In regola** verde. Anche la famiglia va
-sotto il nome, pure sul tablet in verticale. Sul telefono l'elenco non si
+tutto a posto c'è un solo **In regola** verde. Anche la famiglia e la
+scadenza più vicina dei corsi (**scaduto il 30 nov**, **fino al 14 dic**) vanno
+sotto il nome, pure sul tablet in verticale e sul computer con la finestra stretta. Sul telefono l'elenco non si
 ordina per certificato o quota: si usano i filtri. Sul tablet in verticale ci sono le parole, ma
 non CORSI e CONTATTO. Corsi e contatto si leggono nella scheda. Su un computer
 con lo schermo piccolo, col menu di lato, non c'è CONTATTO.
