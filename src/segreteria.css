@@ -909,6 +909,8 @@ summary.sg-riga-elenco::-webkit-details-marker { display: none; }
   /* FAMIGLIA e la scadenza dei corsi vanno sotto il nome (`sg-sotto-nome`): spariscono le colonne FAMIGLIA, FIPE, FIJLKAM (si cambiano dalla scheda), CORSI e CONTATTO. */
   .sg-riga-iscritti > :nth-child(3), .sg-riga-iscritti > :nth-child(4) { display: flex; }
   .sg-riga-iscritti > :nth-child(2), .sg-riga-iscritti > .sg-cella-tessera, .sg-riga-iscritti > :nth-child(7), .sg-riga-iscritti > :nth-child(8) { display: none; }
+  /* Senza caselle non serve sceglierne l'anno. */
+  .sg-elenco-barra.sg-anno-tessere { display: none; }
   .sg-riga-iscritti .sg-cella-sollecito { grid-column: 1 / -1; align-items: stretch; padding-top: 0; padding-bottom: 8px; }
   .sg-riga-iscritti .sg-cella-sollecito-testa { display: none; }
   .sg-sotto-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

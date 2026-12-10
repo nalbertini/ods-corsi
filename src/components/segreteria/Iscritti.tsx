@@ -9,12 +9,12 @@ import { stagioneDi } from '../../lib/costi'
 import { cfTornaColNome, cfTornaConLaData, cfValido } from '../../lib/codiceFiscale'
 import { comuneDalCap, conIlComune, etichettaTendina, fraseDellaScelta } from '../../lib/comuneDalCap'
 import { chiaveGiorno, giornoPerEsteso, oraDi } from '../../lib/sala'
-import { casellaTessera, conTessere, ENTI_CASELLE, incrocioDaMostrare, SEGNALA_TESSERE, tesseraDaRimettere, tesseraDaSpunta, senzaTessera, tesseratoSenzaCorso, timbroTessera, type RigaIncrocio, type TesseraSeg } from '../../lib/tessere'
+import { anniTessere, annoTessereValido, casellaTessera, conTessere, ENTI_CASELLE, giornoTessere, incrocioDaMostrare, SEGNALA_TESSERE, tesseraDaRimettere, tesseraDaSpunta, senzaTessera, tesseratoSenzaCorso, timbroTessera, type RigaIncrocio, type TesseraSeg } from '../../lib/tessere'
 import { APRI_SCHEDA, idLinguetta, idPannello, schedaDellaSezione, schedaIniziale, SCHEDE, segniSchede, serveCambiare, tastoScheda, type IdScheda } from '../../lib/schedaSezioni'
 import { ICONE_SCHEDA_ISCRITTO } from '../Icons'
 import { ImportaTessere, TessereDellaPersona } from './Tessere'
 import { lette } from '../../lib/letture'
-import { Bozza, chiedi, Campo, useBozza, dataLunga, Guaio, lasciare, MenuAzioni, messaggio, Proposta, Riga, SchedaPiena, Stato, SegnoStato, Testa, useAvviso, useCarica, useOrdina, Tasto } from './comune'
+import { Bozza, chiedi, Campo, useBozza, dataLunga, Guaio, lasciare, MenuAzioni, messaggio, Proposta, Riga, SchedaPiena, Segmenti, Stato, SegnoStato, Testa, useAvviso, useCarica, useOrdina, Tasto } from './comune'
 import { NuovaRicevuta, StoricoIscritto } from './Ricevute'
 import { FiltroRicerca } from './FiltroRicerca'
 import type { Ricercata } from '../../lib/ricerca'
@@ -232,6 +232,11 @@ export function Iscritti({
   // Le tessere di ognuno, per le caselle FIPE e FIJLKAM: senza elenco le caselle restano vuote e ferme.
   const tesserePer = new Map<string, TesseraSeg[]>()
   if (conTessereLette) for (const t of tessere.dato!.elenco) if (t.personaId) tesserePer.set(t.personaId, [...(tesserePer.get(t.personaId) ?? []), t])
+  // Da ottobre si sceglie l'anno delle caselle: i rinnovi per l'anno dopo si segnano già. Passato l'anno, si torna a quello in corso.
+  const anni = anniTessere(oggi)
+  const [annoScelto, setAnnoTessere] = useState(anni[0])
+  const annoTessere = annoTessereValido(annoScelto, oggi)
+  const giorno = giornoTessere(annoTessere, oggi)
   const statiDi = (p: PersonaSeg) => (listino.dato && corsi.dato ? statoCorsi(p, corsi.dato, listino.dato.listino, oggi) : undefined)
   const scopertiDi = (p: PersonaSeg) => (listino.dato && corsi.dato ? corsiDaPagare(p, corsi.dato, listino.dato.listino, oggi) : [])
   const nFilePrima = tutti.filter((p) => certificatoDaStampare(p.certificato)).length
@@ -564,6 +569,15 @@ export function Iscritti({
         <>
         {sollecitare && perSollecito.guaio && <Guaio titolo="WHATSAPP" testo={`La colonna dei solleciti non si è letta: ${perSollecito.guaio}`} />}
         <div className="sg-elenco">
+        {conTessereLette && anni.length > 1 && (
+          <div className="sg-elenco-barra sg-anno-tessere">
+            <span className="sg-filtro-gruppo">
+              <span className="sg-etichetta" aria-hidden="true">TESSERE</span>
+              <Segmenti etichetta="Tessere" voci={anni.map((a) => [a, a] as const)} scelta={annoTessere} onScegli={setAnnoTessere} />
+            </span>
+            <span className="sg-sotto">Le caselle FIPE e FIJLKAM sono quelle del {annoTessere}.</span>
+          </div>
+        )}
         <div role="table" aria-label="Iscritti" className="sg-tabella">
           <div role="row" className="sg-lista-testa sg-riga-iscritto sg-riga-iscritti" data-sollecito={sollecitare || undefined}>
             {colonna('nome', 'NOME', { icona: 'persona' })}
@@ -639,7 +653,7 @@ export function Iscritti({
                     ))}
                   </span>
                   {ENTI_CASELLE.map((ente) => (
-                    <CasellaTessera key={ente} ente={ente} chi={`${p.cognome} ${p.nome}`} tessere={conTessereLette ? (tesserePer.get(p.id) ?? []) : undefined} oggi={oggi} spunta={() => fai(() => d.aggiungiTessera(tesseraDaSpunta(p.id, ente, oggi)), `${ente}: tessera fino al 31/12`, tessere.ricarica)} togli={(ids) => {
+                    <CasellaTessera key={ente} ente={ente} anno={annoTessere} chi={`${p.cognome} ${p.nome}`} tessere={conTessereLette ? (tesserePer.get(p.id) ?? []) : undefined} oggi={giorno} spunta={() => fai(() => d.aggiungiTessera(tesseraDaSpunta(p.id, ente, giorno)), `${ente}: tessera fino al 31/12/${annoTessere}`, tessere.ricarica)} togli={(ids) => {
                       // Si cancella subito, ma un clic sbagliato si rimedia: ANNULLA rimette le stesse tessere, numero compreso.
                       const tolte = (tesserePer.get(p.id) ?? []).filter((t) => t.id && ids.includes(t.id))
                       return fai(() => Promise.all(ids.map((id) => d.togliTessera(id))), undefined, async () => {
@@ -701,8 +715,8 @@ export function Iscritti({
 
 type Fai = ReturnType<typeof useAvviso>['fai']
 
-/** La casella FIPE o FIJLKAM di una riga: spuntata se la tessera vale oggi, grigia e ferma se viene dal RASD. */
-function CasellaTessera({ ente, chi, tessere, oggi, spunta, togli }: { ente: string; chi: string; tessere?: TesseraSeg[]; oggi: string; spunta: () => unknown; togli: (ids: string[]) => unknown }) {
+/** La casella FIPE o FIJLKAM di una riga: spuntata se la tessera vale il giorno dell'anno scelto (`oggi`), grigia e ferma se viene dal RASD. */
+function CasellaTessera({ ente, anno, chi, tessere, oggi, spunta, togli }: { ente: string; anno: string; chi: string; tessere?: TesseraSeg[]; oggi: string; spunta: () => unknown; togli: (ids: string[]) => unknown }) {
   const c = tessere ? casellaTessera(tessere, ente, oggi) : null
   return (
     // Il click è per la casella, non per la riga: la scheda non si apre.
@@ -711,7 +725,7 @@ function CasellaTessera({ ente, chi, tessere, oggi, spunta, togli }: { ente: str
         <input
           type="checkbox"
           className="sg-casella-tessera"
-          aria-label={`Tessera ${ente} di ${chi}${c.daRasd ? ', dal RASD: si cambia dalla scheda' : ''}`}
+          aria-label={`Tessera ${ente} ${anno} di ${chi}${c.daRasd ? ', dal RASD: si cambia dalla scheda' : ''}`}
           title={c.daRasd ? 'Tessera dal RASD: si cambia dalla scheda' : undefined}
           checked={c.spuntata}
           disabled={c.daRasd}

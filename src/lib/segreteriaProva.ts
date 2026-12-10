@@ -796,9 +796,9 @@ export function creaSegreteriaProva(): DatiSegreteria {
       const schede = a()
         .persone.filter((p) => p.ruolo === 'iscritto')
         .map((p) => ({ personaId: p.id, nome: p.nome, cognome: p.cognome, codiceFiscale: a().anagrafiche?.[p.id]?.codiceFiscale }))
-      const { esito, daScrivere } = importaTessereProva(righe, schede, a().tessere ?? [])
+      const { esito, daScrivere, sostituite } = importaTessereProva(righe, schede, a().tessere ?? [])
       if (!soloProva && daScrivere.length) {
-        a().tessere = [...(a().tessere ?? []), ...daScrivere.map((t) => ({ ...t, id: `t-${unico()}` }))]
+        a().tessere = [...(a().tessere ?? []).filter((t) => !sostituite.includes(t.id)), ...daScrivere.map((t) => ({ ...t, id: `t-${unico()}` }))]
         salva()
       }
       return { ...esito, scritto: !soloProva }

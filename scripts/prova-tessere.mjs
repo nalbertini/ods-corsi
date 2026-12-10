@@ -210,6 +210,28 @@ console.log('\nL\'import in prova: come `importa_tessere`')
   ok('cosa si scrive: tre tessere, di chi giusto, ente in maiuscolo', e.daScrivere.map((x) => `${x.personaId} ${x.ente} ${x.tipo} ${x.codice}`), ['mario FIJLKAM agonista 2026-0123', 'anna FIJLKAM praticante 2026-0777', 'marco FIJLKAM agonista 2026-0900'])
   const gia = m.importaTessereProva(foglio, schede, [...vecchie, ...e.daScrivere.map((x) => ({ ...x }))])
   ok('lo stesso foglio di nuovo: niente di nuovo', [gia.esito.nuove, gia.esito.gia_presenti, gia.daScrivere.length], [0, 4, 0])
+  // Il rinnovo spuntato in ISCRITTI (a mano, numero «—», dal 1° gennaio) e poi arrivato dal RASD con la stessa data: vince il RASD.
+  const spuntata = { id: 'spunta-27', personaId: 'mario', ente: 'FIJLKAM', tipo: 'praticante', codice: '—', dal: '2027-01-01', al: '2027-12-31', origine: 'manuale' }
+  const rinnovo = [R('ROSSI MARIO', 'RSSMRA10A01L219X', 'praticante', '2027-0042', '2027-01-01', '2027-12-31')]
+  const sost = m.importaTessereProva(rinnovo, schede, [spuntata])
+  ok('una tessera a mano con la stessa chiave: il RASD la sostituisce (conta fra le nuove)', [sost.esito.nuove, sost.esito.gia_presenti], [1, 0])
+  ok('…si scrive quella del RASD, col numero vero', sost.daScrivere.map((x) => [x.codice, x.origine, x.dal, x.al]), [['2027-0042', 'rasd', '2027-01-01', '2027-12-31']])
+  ok('…e si toglie quella a mano', sost.sostituite, ['spunta-27'])
+  const giaRasd = m.importaTessereProva(rinnovo, schede, [{ ...spuntata, origine: 'rasd', codice: '2027-0042' }])
+  ok('una del RASD con la stessa chiave resta «già presente»', [giaRasd.esito.nuove, giaRasd.esito.gia_presenti, giaRasd.sostituite], [0, 1, []])
+  {
+    // In modalità prova, come nel database: dopo l'import resta una tessera sola, quella del RASD.
+    const s = m.creaSegreteriaProva()
+    const persone = await s.persone()
+    // L'ultima: la prima serve libera dalla FIPE del RASD alle prove delle caselle.
+    const p = persone[persone.length - 1]
+    const cf = 'RSSMRA10A01L219X'
+    await s.salvaAnagrafica(p.id, { codiceFiscale: cf })
+    await s.aggiungiTessera(m.tesseraDaSpunta(p.id, 'FIPE', '2027-01-01'))
+    await s.importaTessere([{ ente: 'FIPE', nome: `${p.cognome} ${p.nome}`, codice_fiscale: cf, tipo: 'praticante', codice: 'R-27', dal: '2027-01-01', al: '2027-12-31' }], false)
+    const sue = (await s.tessere()).elenco.filter((t) => t.personaId === p.id && t.ente === 'FIPE' && t.dal === '2027-01-01')
+    ok('in prova: la spunta 2027 diventa la tessera del RASD', sue.map((t) => [t.codice, t.origine]), [['R-27', 'rasd']])
+  }
   ok('il codice fiscale in minuscolo e l\'ente con lo spazio si trovano lo stesso', m.importaTessereProva([R('ROSSI MARIO', 'rssmra10a01l219x', 'agonista', 'X', '2026-09-01', '2026-12-31', ' fijlkam ')], schede, []).daScrivere.map((x) => [x.personaId, x.ente]), [['mario', 'FIJLKAM']])
 }
 
@@ -298,6 +320,33 @@ console.log('\nLe caselle FIPE e FIJLKAM di ISCRITTI (canvas docs/design-canvas/
   const { readFileSync } = await import('node:fs')
   const iscritti = readFileSync('src/components/segreteria/Iscritti.tsx', 'utf8')
   ok('il click sulla casella non apre la scheda', /CasellaTessera[\s\S]{0,1500}stopPropagation/.test(iscritti), true)
+}
+
+console.log('\nL\'anno delle caselle: da ottobre anche l\'anno dopo (canvas docs/design-canvas/iscritti-tessere-anno)')
+{
+  ok('da gennaio a settembre solo l\'anno in corso', [m.anniTessere('2026-01-01'), m.anniTessere('2026-09-30')], [['2026'], ['2026']])
+  ok('da ottobre a dicembre anche l\'anno dopo', [m.anniTessere('2026-10-01'), m.anniTessere('2026-12-31')], [['2026', '2027'], ['2026', '2027']])
+  ok('l\'anno in corso: il giorno è oggi', m.giornoTessere('2026', '2026-12-10'), '2026-12-10')
+  ok('l\'anno dopo: il giorno è il 1° gennaio', m.giornoTessere('2027', '2026-12-10'), '2027-01-01')
+  const M = (ente, dal, al, origine = 'manuale', id = `${ente}-${dal}`) => ({ id, ente, tipo: 'praticante', dal, al, origine })
+  const G27 = m.giornoTessere('2027', '2026-12-10')
+  const solo26 = [M('FIPE', '2026-03-01', '2026-12-31')]
+  ok('2027 scelto: la tessera 2026 non accende la casella', m.casellaTessera(solo26, 'FIPE', G27).spuntata, false)
+  const spunta = m.tesseraDaSpunta('p1', 'FIPE', G27)
+  ok('2027 scelto: la spunta comincia il 1° gennaio 2027', spunta.dal, '2027-01-01')
+  ok('…e finisce il 31 dicembre 2027', m.fineAnno(spunta.dal), '2027-12-31')
+  const entrambe = [...solo26, M('FIPE', '2027-01-01', '2027-12-31')]
+  ok('2027 scelto: togliere la spunta toglie solo il 2027', m.casellaTessera(entrambe, 'FIPE', G27).daTogliere, ['FIPE-2027-01-01'])
+  ok('2026 scelto: il rinnovo 2027 non cambia la casella del 2026', m.casellaTessera(entrambe, 'FIPE', '2026-12-10'), { spuntata: true, daRasd: false, daTogliere: ['FIPE-2026-03-01'] })
+  ok('il 1° gennaio il rinnovo è la tessera dell\'anno', m.casellaTessera(entrambe, 'FIPE', '2027-01-01').spuntata, true)
+  const { readFileSync } = await import('node:fs')
+  const iscritti = readFileSync('src/components/segreteria/Iscritti.tsx', 'utf8')
+  ok('ISCRITTI mostra la scelta TESSERE solo con più di un anno', /anni\.length > 1[\s\S]{0,400}<Segmenti[\s\S]{0,80}etichetta="Tessere"/.test(iscritti), true)
+  ok('la casella si legge sul giorno dell\'anno scelto', /<CasellaTessera[\s\S]{0,300}oggi=\{giorno\}/.test(iscritti), true)
+  ok('la spunta scrive sul giorno dell\'anno scelto', /tesseraDaSpunta\(p\.id, ente, giorno\)/.test(iscritti), true)
+  ok('l\'avviso dice fino a quando', iscritti.includes('tessera fino al 31/12/${annoTessere}'), true)
+  ok('passato l\'anno, la scelta torna a quello in corso', [m.annoTessereValido('2026', '2027-01-02'), m.annoTessereValido('2027', '2026-12-10'), m.annoTessereValido('2027', '2027-10-01')], ['2027', '2027', '2027'])
+  ok('ISCRITTI usa la scelta valida, non quella salvata', iscritti.includes('annoTessereValido(annoScelto, oggi)'), true)
 }
 
 console.log('\nLa quinta casella di COSA MANCA (scelta A del canvas, confermata)')

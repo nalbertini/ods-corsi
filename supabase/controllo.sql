@@ -802,6 +802,9 @@ select file, cosa, case when c then 'ok' else 'DA LANCIARE' end as stato from (v
     and not has_table_privilege('authenticated', 'public.limite_frequenza_conti', 'select, insert, update, delete')),
   ('169-movimenti-stampati.sql', 'la casella «Stampato» sui movimenti di CONTABILITÀ',
     exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'segna_stampati')
-    and not has_table_privilege('authenticated', 'public.movimenti_stampati', 'insert, update, delete'))
+    and not has_table_privilege('authenticated', 'public.movimenti_stampati', 'insert, update, delete')),
+  -- Rifà `importa_tessere` di 61: rilanciando 61 dopo, il controllo torna «manca».
+  ('170-tessere-rasd-sostituisce.sql', 'l''import del RASD sostituisce la tessera scritta a mano',
+    exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'importa_tessere' and prosrc like '%on conflict (persona_id, ente, tipo, dal) do update%'))
 ) as x(file, cosa, c)
 order by file, cosa;
