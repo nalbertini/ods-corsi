@@ -2545,8 +2545,8 @@ html.firma-aperta, html.firma-aperta body { overflow: hidden; overscroll-behavio
 .vestiario .rule-label { flex-shrink: 0; white-space: nowrap; }
 .vestiario .rule-line { min-width: 12px; }
 .vestiario .rule-conto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Un avviso in basso (lo spazio pieno della prova, un errore) non copre BUTTA I CAMBI e SALVA: la barra sale sopra il suo posto. */
-.sg-corpo:has(.sg-avviso) .sg-listino-salva { bottom: 96px; }
+/* Un avviso in basso non copre la barra del listino né quella dei movimenti scelti: sale sopra. */
+.sg-corpo:has(.sg-avviso) :is(.sg-listino-salva, .sg-barra-scelta) { bottom: 96px; }
 .vestiario-foto img { width: 100%; height: 100%; object-fit: contain; }
 .vestiario-foto-nome { padding: 8px; font-size: 14px; font-weight: 600; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
 .vestiario-foto-apri {

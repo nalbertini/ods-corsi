@@ -94,6 +94,19 @@ const casi = {
     const c = (await s.persone()).find((x) => x.id === id)?.certificato
     ok('la data c’è, il file no', [c?.scade, c?.conFile], ['2027-06-30', false])
   },
+
+  async 'la spunta «Stampato» di MOVIMENTI: si segna, si rilegge, si toglie'(s) {
+    // Un incasso degli iscritti non ha una riga in `movimenti`: basta il suo id, senza preparare casse e voci.
+    const riga = `incasso:${giro}`
+    const letto = async () => (await s.movimentiStampati())?.get(riga)
+    await s.segnaStampati([{ riga, impronta: `${oggi}|1000|c` }], true)
+    const x = await letto()
+    ok('segnato: impronta, chi e quando', [x?.impronta, typeof x?.da, typeof x?.il], [`${oggi}|1000|c`, 'string', 'string'])
+    await s.segnaStampati([{ riga, impronta: `${oggi}|2000|c` }], true)
+    ok('risegnato: vale l’impronta nuova', (await letto())?.impronta, `${oggi}|2000|c`)
+    await s.segnaStampati([{ riga, impronta: '' }], false)
+    ok('tolto: non c’è più', await letto(), undefined)
+  },
 }
 
 /** Un token HS256 di chi sta in segreteria (scripts/segreteria-comune/postgrest.sql). */

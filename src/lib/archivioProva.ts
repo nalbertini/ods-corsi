@@ -8,7 +8,7 @@ import type { Segnalazione } from './segnalazioni'
 import type { StatoSito } from './sitoProva'
 import type { ImmagineSito } from './sitoImmagini'
 import type { Punto } from './sitoFoto'
-import type { Cassa, CambioVoce, ChiusuraCassa, MovimentoManuale, VoceContabile } from './contabilita'
+import type { Cassa, CambioVoce, ChiusuraCassa, MovimentoManuale, Stampato, VoceContabile } from './contabilita'
 import type { SaldoBanca } from './quadraturaBanca'
 import type { PagamentoNegozio } from './satispayScarico'
 import type { CopertoBanca } from './importaBanca'
@@ -190,7 +190,7 @@ export interface Archivio {
   voci?: VoceContabile[]
   movimenti?: MovimentoManuale[]
   /** Le spunte «Stampato» dei movimenti (169-movimenti-stampati.sql), per id della riga. */
-  movimentiStampati?: Record<string, { impronta: string; da?: string; il: string }>
+  movimentiStampati?: Record<string, Stampato>
   /** Le chiusure della palestra (118-chiusure.sql), con com'era ogni lezione che hanno annullato. */
   chiusurePalestra?: Array<{ id: string; dal: string; al: string; salaId: string | null; prima: Record<string, StatoSessione> }>
   /** Le chiusure della Cassa Contanti (60-chiusura-cassa.sql). */

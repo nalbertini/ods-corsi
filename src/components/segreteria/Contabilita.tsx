@@ -669,7 +669,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe: righeLette, fai, a
           {!perStampa && sceltaRiep.tipo !== 'misto' && !collegabili && nonSiCollega && esitiLetti.dato && (
             <span className="sg-sotto" role="note">Non si collega a una persona: {nonSiCollega.charAt(0).toLowerCase()}{nonSiCollega.slice(1)}</span>
           )}
-          <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginLeft: 'auto' }}>
+          <div className="row sg-barra-tasti">
             {conStampa && daSegnare.length > 0 && (
               <button type="button" className={`sg-btn ${perStampa ? 'sg-btn-pieno' : 'sg-btn-linea'}`} onClick={() => { segna(daSegnare, true, daSegnare.length === 1 ? 'Segnato come stampato' : `${daSegnare.length} movimenti segnati come stampati`); setScelti(new Set()) }}>Segna come stampati</button>
             )}
