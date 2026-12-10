@@ -292,20 +292,20 @@ console.log('\n9. il foglio per il commercialista')
     riga('4', 'giroconto', '2026-09-15', 1000, 'c1', { cassaAId: 'c2', descrizione: 'Giroconto da Cassa Contanti a Conto Corrente' }),
     riga('5', 'entrata', '2026-09-16', 999, 'c1', { descrizione: 'Annullata', annullato: true }),
   ]
-  const intestazione = 'data;tipo;descrizione;voce;cassa;importo'
+  const intestazione = 'data;tipo;descrizione;voce;cassa;importo;stampato'
   ok('intestazione, data GG/MM/AAAA, importo all\'italiana, ; e \\r\\n, mai gli annullati',
     prova(() => m.csvMovimenti(righe, casse)),
     [
       intestazione,
-      '10/09/2026;entrata;Rossi Giulia;Quota associativa;Cassa Contanti;30,00',
-      "12/09/2026;entrata;D'Amico Zoë;Corsi e altri pagamenti;Conto Corrente;1.234,56",
-      '13/09/2026;uscita;Affitto sala;Affitto sala;Cassa Contanti;25,00',
-      '15/09/2026;giroconto;Giroconto da Cassa Contanti a Conto Corrente;;Cassa Contanti → Conto Corrente;10,00',
+      '10/09/2026;entrata;Rossi Giulia;Quota associativa;Cassa Contanti;30,00;no',
+      "12/09/2026;entrata;D'Amico Zoë;Corsi e altri pagamenti;Conto Corrente;1.234,56;no",
+      '13/09/2026;uscita;Affitto sala;Affitto sala;Cassa Contanti;25,00;no',
+      '15/09/2026;giroconto;Giroconto da Cassa Contanti a Conto Corrente;;Cassa Contanti → Conto Corrente;10,00;no',
     ].join('\r\n'))
   ok('senza righe, solo l\'intestazione', prova(() => m.csvMovimenti([], casse)), intestazione)
   ok('di soli annullati, solo l\'intestazione', prova(() => m.csvMovimenti([righe[4]], casse)), intestazione)
   // Solo il campo della descrizione: tolti l'inizio e la fine della riga.
-  const una = (descrizione) => prova(() => m.csvMovimenti([riga('x', 'entrata', '2026-09-10', 100, 'c1', { descrizione })], casse).split('\r\n')[1].slice('10/09/2026;entrata;'.length, -';Donazioni;Cassa Contanti;1,00'.length))
+  const una = (descrizione) => prova(() => m.csvMovimenti([riga('x', 'entrata', '2026-09-10', 100, 'c1', { descrizione })], casse).split('\r\n')[1].slice('10/09/2026;entrata;'.length, -';Donazioni;Cassa Contanti;1,00;no'.length))
   ok('un testo che comincia per = non è una formula', una('=SOMMA(A1)'), "'=SOMMA(A1)")
   ok('…né per + - @', [una('+39 333'), una('-5 euro'), una('@mario')], ["'+39 333", "'-5 euro", "'@mario"])
   ok('un testo con ; e virgolette si racchiude fra virgolette', una('Rossi; "Giulia"'), '"Rossi; ""Giulia"""')
@@ -974,8 +974,8 @@ console.log('\n36. Contabilita.tsx cambia la voce dopo il riepilogo, a pacchetti
   ok('…e dice com\'è andata con esitoCambioVoce', corpo.includes('esitoCambioVoce('), true)
   ok('…il sì resta spento finché cosaNonVaCambioVoce ha qualcosa da dire', /disabled=\{[^}]*guaio/.test(corpo), true)
   ok('…le voci offerte sono quelle di vociPerLaScelta (entrate e uscite insieme: nessuna)', corpo.includes('vociPerLaScelta('), true)
-  ok('la casella c\'è solo per le righe che cambiabile() ammette', /cambiabile\(r\) &&/.test(tsx), true)
-  ok('cambiando i filtri la scelta si svuota', /setScelti\(new Set\(\)\)[\s\S]{0,80}\[chiave\]/.test(tsx), true)
+  ok('la casella c\'è solo per le righe che sceglibile(r, perStampa) ammette', /sceglibile\(r, perStampa\) &&/.test(tsx), true)
+  ok('cambiando i filtri la scelta si svuota', /setScelti\(new Set\(\)\)[\s\S]{0,120}\[chiave\]/.test(tsx), true)
   ok('l\'elenco mostra le righe a pezzi: MOSTRA ALTRE', tsx.includes('Mostra altre'), true)
   ok('il movimento aperto legge la traccia', tsx.includes('cambiVoceMovimento('), true)
 }
@@ -1054,7 +1054,7 @@ console.log('\n39. Contabilita.tsx: Nuovo movimento e Giroconto sono una pagina 
   ok('Giroconto e Nuovo movimento chiedono prima di lasciare il dettaglio', /const apri = async[^]*?if \(!\(await lasciare\(\)\)\) return[^]*?setScrivo\(cosa\)/.test(corpo), true)
   // Le regole dell'elenco stanno nel componente: queste fermano chi le cambia per sbaglio.
   ok('le somme della riga di stato sono dell\'estratto conto (`estrattoMostra`)', /estrattoMostra\(righe, casse,/.test(corpo) && /striscia\(estratto, f\)/.test(corpo), true)
-  ok('la casella in testa sceglie solo quelli che si possono cambiare', /const scegliibili = trovate\.filter\(cambiabile\)/.test(corpo), true)
+  ok('la casella in testa sceglie solo quelli che si possono cambiare', /const scegliibili = trovate\.filter\(\(r\) => sceglibile\(r, perStampa\)\)/.test(corpo), true)
   ok('…anche «Collega i casi sicuri»', /const collegaSicuri = async[^]*?if \(!\(await lasciare\(\)\)\) return[^]*?setCollegando\('sicuri'\)/.test(corpo), true)
 }
 
@@ -1466,6 +1466,72 @@ console.log('\n38. «Chi e per cosa» da MOVIMENTI suggerisce le persone dal tes
   const tag = k >= 0 ? tsx.slice(k, tsx.indexOf('/>', tsx.indexOf('onChiudi=', k))) : ''
   ok('la finestra riceve `suggerite` lette per il movimento aperto', /\bsuggerite=\{suggeriteChi\.dato \?\? \[\]\}/.test(tag), true)
   ok('…lette con `candidatiPersonaMovimento` dal movimento aperto', /const suggeriteChi = useCarica\([^\n]*candidatiPersonaMovimento\(chiPerCosa\.id\)[^\n]*\[d, chiPerCosa\?\.id\]\)/.test(tsx), true)
+}
+
+console.log('\n101. «Stampato»: la spunta vale finché data, importo e cassa sono quelli di quando si è spuntata')
+{
+  const r1 = riga('s1', 'uscita', '2026-09-13', 2500, 'c1', { descrizione: 'Affitto sala', voce: 'Affitto sala' })
+  const giro = riga('g1', 'giroconto', '2026-09-15', 1000, 'c1', { cassaAId: 'c2', descrizione: 'Giroconto' })
+  const spunta = (r, o = {}) => ({ impronta: prova(() => m.improntaStampa(r)), da: 'Ada Conti', il: '2026-09-20T10:00:00.000Z', ...o })
+  ok('l\'impronta è data, importo in centesimi e cassa', prova(() => m.improntaStampa(r1)), '2026-09-13|2500|c1')
+  ok('per un giroconto c\'è anche la cassa di arrivo', prova(() => m.improntaStampa(giro)), '2026-09-15|1000|c1|c2')
+  const mappa = new Map([['s1', spunta(r1)]])
+  const conta = prova(() => m.conStampati([r1, giro], mappa))
+  ok('con la voce giusta la riga è stampata, con chi e quando', conta[0]?.stampato, { da: 'Ada Conti', il: '2026-09-20T10:00:00.000Z' })
+  ok('la riga senza voce resta uguale', conta[1], giro)
+  ok('senza nome di chi ha spuntato, solo il quando', prova(() => m.conStampati([r1], new Map([['s1', spunta(r1, { da: undefined })]]))[0].stampato), { il: '2026-09-20T10:00:00.000Z' })
+  const cambiata = (o) => prova(() => m.conStampati([{ ...r1, ...o }], mappa)[0].stampato)
+  ok('data cambiata dopo la spunta: torna da stampare', cambiata({ data: '2026-09-14' }), undefined)
+  ok('importo cambiato: torna da stampare', cambiata({ importo: 2600 }), undefined)
+  ok('cassa cambiata: torna da stampare', cambiata({ cassaId: 'c2' }), undefined)
+  ok('la descrizione cambiata non toglie la spunta', cambiata({ descrizione: 'Affitto sala di settembre' }), { da: 'Ada Conti', il: '2026-09-20T10:00:00.000Z' })
+  ok('un giroconto con la cassa di arrivo cambiata torna da stampare', prova(() => m.conStampati([{ ...giro, cassaAId: 'c3' }], new Map([['g1', spunta(giro)]]))[0].stampato), undefined)
+  ok('una riga annullata non è mai stampata', cambiata({ annullato: true }), undefined)
+
+  const a = { ...r1, id: 'a' }
+  const b = { ...r1, id: 'b', stampato: { il: '2026-09-20T10:00:00.000Z' } }
+  const c = { ...r1, id: 'c', annullato: true }
+  const sel = new Set(['a', 'b', 'c'])
+  ok('SEGNA COME STAMPATI: tolti gli annullati e quelli già stampati, con la loro impronta', prova(() => m.righeDaSegnare([a, b, c], sel, true)), [{ riga: 'a', impronta: '2026-09-13|2500|c1' }])
+  ok('togliere la spunta: solo quelli stampati', prova(() => m.righeDaSegnare([a, b, c], sel, false)), [{ riga: 'b', impronta: '2026-09-13|2500|c1' }])
+  ok('solo la selezione, non tutte le righe', prova(() => m.righeDaSegnare([a, b, c], new Set(['a']), true).map((x) => x.riga)), ['a'])
+  ok('nessuna selezione, niente da segnare', prova(() => m.righeDaSegnare([a, b, c], new Set(), true)), [])
+}
+
+console.log('\n101b. il foglio per il commercialista dice quali righe sono stampate')
+{
+  const r1 = riga('s1', 'uscita', '2026-09-13', 2500, 'c1', { descrizione: 'Affitto sala', voce: 'Affitto sala' })
+  const r2 = riga('s2', 'entrata', '2026-09-10', 3000, 'c1', { descrizione: 'Rossi', voce: 'Donazioni', stampato: { il: '2026-09-20T10:00:00.000Z' } })
+  const colonna = prova(() => m.csvMovimenti([r1, r2], casse).split('\r\n').map((l) => l.split(';').pop()))
+  ok('in fondo la colonna «stampato», sì o no', colonna, ['stampato', 'no', 'sì'])
+}
+
+console.log('\n101d. sotto «Da stampare» si sceglie ogni riga non annullata; altrove solo quelle che cambiano voce')
+{
+  const base = { id: 'x', data: '2026-12-01', importo: 10, cassaId: 'c', descrizione: 'x', voce: 'Quote' }
+  const mano = { ...base, origine: 'movimento', tipo: 'entrata' }
+  const giro = { ...base, origine: 'movimento', tipo: 'giroconto' }
+  const quota = { ...base, origine: 'pagamento', tipo: 'entrata' }
+  const annullato = { ...mano, annullato: true }
+  ok('da stampare', prova(() => [mano, giro, quota, annullato].map((r) => m.sceglibile(r, true))), [true, true, true, false])
+  ok('altrove come cambiabile', prova(() => [mano, giro, quota, annullato].map((r) => m.sceglibile(r, false) === m.cambiabile(r))), [true, true, true, true])
+}
+
+console.log('\n101c. sotto la casella chi e quando, per intero passandoci sopra')
+{
+  // 10:00 UTC di settembre sono le 12:00 a Roma (ora legale).
+  ok('con chi', prova(() => m.testiStampato({ da: 'Marta Neri', il: '2026-09-20T10:00:00.000Z' })), { corto: 'Marta Neri · 20/09', lungo: 'Stampato da Marta Neri il 20/09/2026 alle 12:00', etichetta: 'stampato da Marta Neri il 20/09/2026 alle 12:00' })
+  ok('senza chi, solo quando', prova(() => m.testiStampato({ il: '2026-12-01T22:30:00.000Z' })), { corto: '01/12', lungo: 'Stampato il 01/12/2026 alle 23:30', etichetta: 'stampato il 01/12/2026 alle 23:30' })
+  {
+    // Il filo fra il tasto, il data layer e il database: i nomi dei parametri sono quelli di segna_stampati.
+    const tsx = readFileSync('src/components/segreteria/Contabilita.tsx', 'utf8')
+    const sup = readFileSync('src/lib/segreteriaSupabase.ts', 'utf8')
+    const sql = readFileSync('supabase/169-movimenti-stampati.sql', 'utf8')
+    ok('SEGNA COME STAMPATI passa da righeDaSegnare', /daSegnare = [^\n]*righeDaSegnare\(/.test(tsx) && /segna\(daSegnare, true/.test(tsx), true)
+    ok('la casella sulla riga manda l\'impronta di improntaStampa', /improntaStampa\(r\)/.test(tsx), true)
+    ok('il data layer chiama segna_stampati con righe e stampato', /rpc\('segna_stampati', \{ righe, stampato \}\)/.test(sup), true)
+    ok('…gli stessi nomi della funzione SQL', /function segna_stampati\(righe jsonb, stampato boolean\)/.test(sql), true)
+  }
 }
 
 console.log(guai ? `\n${guai} COSE NON TORNANO` : '\nTUTTO A POSTO')

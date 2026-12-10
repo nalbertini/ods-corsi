@@ -9,7 +9,7 @@ import { senzaPersona, type EsitoCollegamento } from './movimentiPersona'
  * (`movimentiPersona` importa da `contabilita`: lì farebbero un giro).
  */
 
-export type Mostra = 'da_assegnare' | 'tutti' | 'annullati'
+export type Mostra = 'da_assegnare' | 'da_stampare' | 'tutti' | 'annullati'
 
 export interface FiltriElenco {
   testo: string
@@ -29,6 +29,8 @@ export interface ContestoAssegna {
   esiti: Record<string, EsitoCollegamento | undefined>
   /** Il nome della persona collegata, per la ricerca: vedi `FiltroMovimenti.nomePersona`. */
   nomePersona?: (id: string) => string | undefined
+  /** Sotto «Da stampare», le righe appena spuntate che restano in vista finché non si cambia filtro. */
+  restano?: Set<string>
 }
 
 const NOMI_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
@@ -89,12 +91,12 @@ export function daAssegnare(r: RigaMovimento, ctx: ContestoAssegna): boolean {
 }
 
 const passaMostra = (r: RigaMovimento, mostra: Mostra, ctx: ContestoAssegna) =>
-  mostra === 'annullati' ? !!r.annullato : mostra === 'da_assegnare' ? daAssegnare(r, ctx) : !r.annullato
+  mostra === 'annullati' ? !!r.annullato : mostra === 'da_assegnare' ? daAssegnare(r, ctx) : mostra === 'da_stampare' ? !r.annullato && (!r.stampato || !!ctx.restano?.has(r.id)) : !r.annullato
 
 export const filtraMostra = (righe: RigaMovimento[], mostra: Mostra, ctx: ContestoAssegna) => righe.filter((r) => passaMostra(r, mostra, ctx))
 
-/** Da assegnare guarda tutto lo storico: una quota senza persona di marzo non deve restare nascosta dal mese. */
-export const conMostra = (f: FiltriElenco, mostra: Mostra): FiltriElenco => (mostra === 'da_assegnare' ? { ...f, mostra, mese: 0, anno: 0 } : { ...f, mostra })
+/** Da assegnare e Da stampare guardano tutto lo storico: una quota senza persona o un foglio non stampato di marzo non restano nascosti dal mese. */
+export const conMostra = (f: FiltriElenco, mostra: Mostra): FiltriElenco => (mostra === 'da_assegnare' || mostra === 'da_stampare' ? { ...f, mostra, mese: 0, anno: 0 } : { ...f, mostra })
 
 /** Il menu VOCE: le voci che i movimenti hanno davvero (anche lo storico e quelle spente), del TIPO scelto. */
 export function vociDelFiltro(righe: Pick<RigaMovimento, 'tipo' | 'voce'>[], tipo: FiltriElenco['tipo']): string[] {

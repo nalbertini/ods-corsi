@@ -50,16 +50,27 @@ Si parte dal **mese corrente**. Filtri ed elenco stanno in un riquadro solo. In 
   si sistemano come gli altri, ma non nei saldi, quindi con loro la striscia tiene solo ENTRATE e USCITE;
 - **MOSTRA**: **Da assegnare · N** (quel che resta da sistemare: una quota o un corso senza persona,
   un omonimo da decidere, soldi ancora da assegnare, la voce **Da classificare**; guarda tutto lo
-  storico, il periodo passa a tutti gli anni), **Tutti** o **Annullati** (solo quelli annullati,
-  che non contano). **TIPO**: **Entrate**, **Uscite** o **Tutti**. **Voce**: una sola voce, fra
+  storico, il periodo passa a tutti gli anni), **Da stampare · N** (quelli non ancora stampati,
+  su tutto lo storico), **Tutti** o **Annullati** (solo quelli annullati, che non contano). **TIPO**: **Entrate**, **Uscite** o **Tutti**. **Voce**: una sola voce, fra
   quelle che i movimenti hanno (anche quelle vecchie o spente); segue il TIPO, e se cambi TIPO e la
   voce non c'è più si toglie da sola. Con una voce scelta restano solo **ENTRATE** e **USCITE**.
 
 Sotto, quanti movimenti ci sono («38 movimenti a novembre 2026»), quanti ne hai scelti e, a destra,
 la **VISTA**: **Elenco** o **Per voce**, che dà i totali per voce.
 
+### Stampato
+
+Chi stampa i movimenti su carta lo segna nell'app, così nessuno va perso e nessuno si stampa due
+volte. In fondo a ogni riga c'è la casella **STAMPATO**: si spunta senza aprire il movimento, e
+sotto resta chi l'ha spuntata e il giorno (passandoci sopra, anche l'ora). Per stamparne tanti
+insieme: MOSTRA **Da stampare**, scegli i movimenti (la casella in testa li sceglie tutti) e tocca
+**Segna come stampati**. Le righe spuntate restano in elenco finché non cambi filtro, così puoi
+correggere uno sbaglio togliendo la spunta. Gli annullati non si stampano. Se cambi la data,
+l'importo o la cassa di un movimento già stampato, torna **da stampare**: la carta non è più
+giusta. Cambiare voce o nota no.
+
 **Esporta CSV**, nel menu **Altre azioni**, dà un foglio per Excel e per il commercialista,
-senza gli annullati.
+senza gli annullati. Ha anche la colonna **stampato** (sì o no).
 
 ### Gli incassi degli iscritti
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .et { font-family: 'Saira Condensed', Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: #46606f; }
+    .campo { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; padding: 0 12px; background: #fff; border: 2px solid #14709f; border-radius: 6px; font-size: 15px; }
+    .gruppo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</helmet>
+<!-- PROPOSTA · DA STAMPARE -->
+<div style="display: flex; width: 1440px; min-height: 1000px; background: #eef5fa">
+  <div style="width: 240px; flex-shrink: 0">
+    <dc-import name="Menu" tema="sito" attiva="CONTABILITÀ" numeri="" nome="Chiara Bianchi" ruolo="Amministrazione" autorizzazioni="amministrazione" altezza="1000px" hint-size="240px,1000px"></dc-import>
+  </div>
+  <main style="flex: 1; min-width: 0; padding: 28px 36px; display: flex; flex-direction: column; gap: 18px">
+    <span class="et" style="color: #8f6a00">PROPOSTA · DA STAMPARE</span>
+    <h1 style="margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.04em; line-height: 1">CONTABILITÀ</h1>
+    <span style="font-size: 14px; color: #46606f; max-width: 900px">MOSTRA «Da stampare» guarda tutto lo storico (Mese e Anno tornano a Tutti): sono i movimenti non annullati ancora da mettere su carta. Si stampa, si scelgono le righe (o tutte con la casella in testata) e SEGNA COME STAMPATI.</span>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: #fff; border: 2px solid #cfe6f4">
+      <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap">
+        <div class="campo" style="width: 260px; color: #46606f">Cerca nella descrizione</div>
+        <dc-import name="FiltroMenu" nome="Mese" valore="Tutti" hint-size="150px,46px"></dc-import>
+        <dc-import name="FiltroMenu" nome="Anno" valore="Tutti" hint-size="150px,46px"></dc-import>
+        <div class="gruppo"><span class="et">MOSTRA</span><dc-import name="Segmenti" voci="Da assegnare · 1|Da stampare · 12|Tutti|Annullati" scelta="Da stampare · 12" hint-size="470px,46px"></dc-import></div>
+      </div>
+    </div>
+    <span style="font-size: 14px; color: #46606f">12 movimenti da stampare · 4 nella vista</span>
+    <div style="display: flex; flex-direction: column; background: #fff">
+      <div style="display: grid; grid-template-columns: 44px 104px minmax(0, 1fr) 150px 170px 120px 120px 96px; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 2px solid #cfe6f4">
+        <span style="width: 20px; height: 20px; border: 2px solid #14709f; border-radius: 4px; background: #ffffff"></span>
+        <span class="et">DATA</span><span class="et">DESCRIZIONE</span><span class="et">TIPO</span><span class="et">CASSA</span><span class="et" style="text-align: right">ENTRATE</span><span class="et" style="text-align: right">USCITE</span><span class="et" style="text-align: center">STAMPATO</span>
+      </div>
+      <dc-import name="RigaMovimentoCompatta" data="03/11/2026" nome="Rossi Giulia" voce="Quota associativa" dettaglio="ricevuta 141/2026" stampato="no" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="05/11/2026" nome="Affitto palestra novembre" voce="Affitto sala" dettaglio="bonifico" tipo="Uscita" iconaTipo="uscita" entrata="" uscita="− 1.976,10 €" stampato="no" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="10/11/2026" nome="Versamento contanti" voce="Giroconto" dettaglio="Cassa Contanti → Conto Corrente" tipo="Giroconto" iconaTipo="giroconto" cassa="Cassa Contanti" entrata="" uscita="800,00 €" stampato="si" chiStampato="Chiara · ora" fondo="#eef5fa" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="12/11/2026" nome="Pulizie ottobre" voce="Pulizie" dettaglio="fattura 88" tipo="Uscita" iconaTipo="uscita" cassa="Cassa Contanti" entrata="" uscita="− 240,00 €" stampato="no" hint-size="100%,60px"></dc-import>
+    </div>
+    <!-- Spuntare più righe insieme (il cliente: a fine mese sono anche 100): la casella di scelta che c'è già + SEGNA COME STAMPATI nella barra «N scelti»; la casella in testata le sceglie tutte. -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; background: #ffffff; border: 2px solid #f4c31b">
+      <span style="font-family: 'Saira Condensed', Arial, sans-serif; font-style: oblique 9deg; font-size: 22px; font-weight: 700">12 SCELTI</span>
+      <span style="font-size: 14px; color: #46606f">entrate + 2.310,00 € · uscite − 4.016,10 €</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto">
+        <dc-import name="Bottone" label="SEGNA COME STAMPATI" variante="pieno" contesto="segreteria" hint-size="220px,48px"></dc-import>
+        <dc-import name="Bottone" label="CAMBIA VOCE" variante="linea" contesto="segreteria" hint-size="150px,48px"></dc-import>
+        <dc-import name="Bottone" label="DESELEZIONA" variante="linea" contesto="segreteria" hint-size="120px,48px"></dc-import>
+      </div>
+    </div>
+    <span style="font-size: 13px; color: #46606f">Sotto «Da stampare» la riga appena spuntata resta in elenco, sul fondo azzurro, finché non si ricarica o si cambia filtro: si vede cosa si è appena fatto e si toglie la spunta se era sbagliata. La striscia dei saldi qui mostra solo Entrate e Uscite.</span>
+  </main>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

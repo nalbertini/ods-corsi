@@ -414,6 +414,14 @@
   .sg-riga-iscritto:not(.sg-lista-testa) > :nth-child(3)::before { content: 'Iscritto dal '; color: var(--dim); }
 }
 .sg-riga-movimento { display: grid; grid-template-columns: 44px 104px minmax(0, 1fr) 150px 170px 120px 120px; gap: 14px; align-items: center; }
+/* La colonna STAMPATO in fondo, lontana dalla casella di scelta: 24px da vedere, 44px da toccare, sotto chi e quando. */
+/* Con STAMPATO le colonne fisse si stringono di quanto si aggiunge, così a 1280 la descrizione resta larga come prima. */
+.sg-tabella[data-con-stampato='true'] .sg-riga-movimento { grid-template-columns: 44px 104px minmax(0, 1fr) 120px 130px 104px 104px 88px; }
+.sg-stampato { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; text-align: center; cursor: pointer; }
+.sg-stampato input { width: 24px; height: 24px; margin: 0; accent-color: var(--blu, var(--text)); cursor: pointer; }
+.sg-stampato input:disabled { cursor: not-allowed; opacity: 0.4; }
+.sg-stampato input:focus-visible { outline: 3px solid var(--blu, var(--text)); outline-offset: 3px; }
+.sg-stampato-chi { font-size: 11px; line-height: 1.2; color: var(--dim); overflow-wrap: anywhere; }
 /* La persona a cui lo storico è collegato (70-movimenti-persona.sql): il nome o lo stato, con un tag sotto. */
 .sg-persona-riga { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
 /* Scegliere fra due omonimi: una scheda per persona, con quel che le distingue. */
@@ -446,6 +454,9 @@
 @media (max-width: 1200px) {
   .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
   .sg-riga-movimento > :not(:first-child):not(:nth-child(3)) { display: none; }
+  /* Sul telefono la casella STAMPATO resta, in fondo a destra. */
+  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr) 72px; }
+  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento > .sg-stampato { display: flex; }
   .sg-solo-telefono { display: inline; }
   .sg-lista-testa.sg-riga-movimento { display: none; }
   /* Senza le colonne il sotto porta tipo, importo e cassa: in colonna, una cosa per riga. */
@@ -860,6 +871,8 @@ summary.sg-riga-elenco::-webkit-details-marker { display: none; }
   .sg-riga-pagamento-tab, .sg-riga-residuo, .sg-riga-residuo[data-senza-contatto] { grid-template-columns: minmax(0, 1fr) auto; }
   .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
   .sg-riga-movimento > :not(:first-child):not(:nth-child(3)) { display: none; }
+  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento { grid-template-columns: 44px minmax(0, 1fr) 72px; }
+  .sg-tabella[data-con-stampato='true'] .sg-riga-movimento > .sg-stampato { display: flex; }
   .sg-solo-telefono { display: inline; }
   .sg-lista-testa.sg-riga-movimento { display: none; }
   .sg-riga-pagamento-tab > :not(:nth-child(2)):not(:last-child), .sg-riga-residuo > :not(:first-child):not(:nth-child(5)) { display: none; }

@@ -105,6 +105,42 @@ export interface RigaMovimento {
   satispayId?: string
   /** Solo dei movimenti a mano: la chiave della riga della banca che lo copre. */
   bancaChiave?: string
+  /** Spuntato «Stampato» (169-movimenti-stampati.sql): chi e quando. Manca se è da stampare. */
+  stampato?: { da?: string; il: string }
+}
+
+/** Una spunta «Stampato» com'è salvata: l'impronta di quando si è spuntato, chi e quando. */
+export interface Stampato {
+  impronta: string
+  da?: string
+  il: string
+}
+
+/** Quel che c'è sulla carta: se data, importo o cassa cambiano dopo la spunta, la carta non è più giusta. */
+export const improntaStampa = (r: RigaMovimento): string => [r.data, r.importo, r.cassaId, ...(r.tipo === 'giroconto' ? [r.cassaAId ?? ''] : [])].join('|')
+
+/** Le righe con la loro spunta, solo se l'impronta è ancora quella: un annullato non è mai stampato. */
+export function conStampati(righe: RigaMovimento[], stampati: Map<string, Stampato>): RigaMovimento[] {
+  return righe.map((r) => {
+    const s = stampati.get(r.id)
+    if (!s || r.annullato || s.impronta !== improntaStampa(r)) return r
+    return { ...r, stampato: s.da ? { da: s.da, il: s.il } : { il: s.il } }
+  })
+}
+
+const ORA_STAMPA = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
+/** Sotto la casella chi e il giorno (si legge anche sul telefono); per intero, con l'ora, passandoci sopra. */
+export function testiStampato(s: { da?: string; il: string }): { corto: string; lungo: string; etichetta: string } {
+  const p = Object.fromEntries(ORA_STAMPA.formatToParts(new Date(s.il)).map((x) => [x.type, x.value]))
+  const giorno = `${p.day}/${p.month}`
+  const resto = `${s.da ? ` da ${s.da}` : ''} il ${giorno}/${p.year} alle ${p.hour}:${p.minute}`
+  return { corto: s.da ? `${s.da} · ${giorno}` : giorno, lungo: `Stampato${resto}`, etichetta: `stampato${resto}` }
+}
+
+/** Dalla scelta, quel che SEGNA COME STAMPATI (o il contrario) cambia davvero: gli annullati restano fuori. */
+export function righeDaSegnare(righe: RigaMovimento[], ids: Set<string>, stampato: boolean): { riga: string; impronta: string }[] {
+  return righe.filter((r) => ids.has(r.id) && !r.annullato && !!r.stampato !== stampato).map((r) => ({ riga: r.id, impronta: improntaStampa(r) }))
 }
 
 export const NOME_CASSA_CONTANTI = 'Cassa Contanti'
@@ -367,6 +403,8 @@ export interface CambioVoce {
  * La differenza si riconosce dal nome: nessuno può creare una voce con quel nome (nome unico per tipo, `59-contabilita.sql`).
  */
 export const cambiabile = (r: RigaMovimento): boolean => r.origine === 'movimento' && r.tipo !== 'giroconto' && !r.annullato && r.voce !== VOCE_DIFFERENZA
+/** Chi ha la casella di scelta: sotto «Da stampare» si sceglie per segnare stampato, quindi ogni riga non annullata (giroconti e incassi degli iscritti compresi); se no, per cambiare voce. */
+export const sceglibile = (r: RigaMovimento, perStampa: boolean): boolean => (perStampa ? !r.annullato : cambiabile(r))
 
 /**
  * Cosa non va in un cambio di voce, con le parole di `cambia_voce_movimenti`. Cambia solo la voce, quindi i giorni
@@ -667,10 +705,10 @@ export function perVoce(righe: RigaMovimento[]): Array<{ voce: string; tipo: 'en
 export function csvMovimenti(righe: RigaMovimento[], casse: Cassa[]): string {
   const nome = (id?: string) => casse.find((c) => c.id === id)?.nome ?? ''
   return csv([
-    ['data', 'tipo', 'descrizione', 'voce', 'cassa', 'importo'],
+    ['data', 'tipo', 'descrizione', 'voce', 'cassa', 'importo', 'stampato'],
     ...righe
       .filter((r) => !r.annullato)
-      .map((r) => [dataRicevuta(r.data), r.tipo, r.descrizione, r.voce ?? '', r.tipo === 'giroconto' ? `${nome(r.cassaId)} → ${nome(r.cassaAId)}` : nome(r.cassaId), euro(r.importo)]),
+      .map((r) => [dataRicevuta(r.data), r.tipo, r.descrizione, r.voce ?? '', r.tipo === 'giroconto' ? `${nome(r.cassaId)} → ${nome(r.cassaAId)}` : nome(r.cassaId), euro(r.importo), r.stampato ? 'sì' : 'no']),
   ])
 }
 

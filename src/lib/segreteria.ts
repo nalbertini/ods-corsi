@@ -7,7 +7,7 @@ import type { IdMetodo } from './metodiPagamento'
 import type { Chiusura, ContoChiusura } from './chiusure'
 import type { QuadraturaDaVerificare, SaldoBanca } from './quadraturaBanca'
 import type { CopertoBanca, DatoImportBanca } from './importaBanca'
-import type { Cassa, CambioVoce, ChiusuraCassa, DatiGiroconto, DatiMovimento, MovimentoManuale, VoceContabile } from './contabilita'
+import type { Cassa, CambioVoce, ChiusuraCassa, DatiGiroconto, DatiMovimento, MovimentoManuale, Stampato, VoceContabile } from './contabilita'
 import type { CandidatoPersona, EsitoCollegamento, RiepilogoCollegamenti, VoceStorico } from './movimentiPersona'
 import type { IncassoPrima } from './pagatoPrima'
 import type { DatiLettera, Lettera } from './lettere'
@@ -896,6 +896,10 @@ export interface DatiSegreteria {
   registraGiroconto(d: DatiGiroconto): Promise<string>
   /** Un movimento non si modifica né si cancella: si annulla e si rifà. */
   annullaMovimento(id: string): Promise<void>
+  /** Le spunte «Stampato» per id della riga (169-movimenti-stampati.sql); `null` se il file non c'è ancora. */
+  movimentiStampati(): Promise<Map<string, Stampato> | null>
+  /** Spunta (o toglie) «Stampato»: tutti o nessuno. Un movimento annullato non si spunta. */
+  segnaStampati(righe: { riga: string; impronta: string }[], stampato: boolean): Promise<void>
   /** Scrive i movimenti letti dal file della banca (`104-importa-banca.sql`); quelli con chiave già scritta restano fuori. Dice quanti ne ha scritti. */
   importaMovimentiBanca(dati: DatoImportBanca[]): Promise<number>
   /** Annulla in un colpo i movimenti della banca scritti insieme, riconosciuti dal momento in cui sono stati scritti. Dice quanti ne ha annullati. */

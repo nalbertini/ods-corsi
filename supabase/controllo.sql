@@ -799,6 +799,9 @@ select file, cosa, case when c then 'ok' else 'DA LANCIARE' end as stato from (v
   ('168-limite-frequenza.sql', 'un limite alle richieste a raffica sui pagamenti online',
     exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'limite_frequenza')
     and not has_function_privilege('authenticated', 'public.limite_frequenza(text, text, integer, integer)', 'execute')
-    and not has_table_privilege('authenticated', 'public.limite_frequenza_conti', 'select, insert, update, delete'))
+    and not has_table_privilege('authenticated', 'public.limite_frequenza_conti', 'select, insert, update, delete')),
+  ('169-movimenti-stampati.sql', 'la casella «Stampato» sui movimenti di CONTABILITÀ',
+    exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'segna_stampati')
+    and not has_table_privilege('authenticated', 'public.movimenti_stampati', 'insert, update, delete'))
 ) as x(file, cosa, c)
 order by file, cosa;

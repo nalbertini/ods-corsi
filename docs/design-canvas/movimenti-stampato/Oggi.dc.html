@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .et { font-family: 'Saira Condensed', Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: #46606f; }
+    .campo { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; padding: 0 12px; background: #fff; border: 2px solid #14709f; border-radius: 6px; font-size: 15px; }
+    .gruppo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</helmet>
+<!-- OGGI · CONTABILITÀ → MOVIMENTI com'è (Contabilita.tsx, `Movimenti`): MOSTRA ha Da assegnare · N | Tutti | Annullati; nessun segno di cosa è già stato stampato su carta. -->
+<div style="display: flex; width: 1440px; min-height: 900px; background: #eef5fa">
+  <div style="width: 240px; flex-shrink: 0">
+    <dc-import name="Menu" tema="sito" attiva="CONTABILITÀ" numeri="" nome="Chiara Bianchi" ruolo="Amministrazione" autorizzazioni="amministrazione" altezza="900px" hint-size="240px,900px"></dc-import>
+  </div>
+  <main style="flex: 1; min-width: 0; padding: 28px 36px; display: flex; flex-direction: column; gap: 18px">
+    <span class="et" style="color: #8f6a00">OGGI · MOVIMENTI</span>
+    <h1 style="margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.04em; line-height: 1">CONTABILITÀ</h1>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: #fff; border: 2px solid #cfe6f4">
+      <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap">
+        <div class="campo" style="width: 260px; color: #46606f">Cerca nella descrizione</div>
+        <dc-import name="FiltroMenu" nome="Mese" valore="Novembre" attivo="{{ true }}" hint-size="170px,46px"></dc-import>
+        <dc-import name="FiltroMenu" nome="Anno" valore="2026" attivo="{{ true }}" hint-size="150px,46px"></dc-import>
+        <div class="gruppo"><span class="et">MOSTRA</span><dc-import name="Segmenti" voci="Da assegnare · 1|Tutti|Annullati" scelta="Tutti" hint-size="300px,46px"></dc-import></div>
+      </div>
+    </div>
+    <span style="font-size: 14px; color: #46606f">4 movimenti a novembre 2026</span>
+    <div style="display: flex; flex-direction: column; background: #fff">
+      <dc-import name="RigaMovimentoCompatta" data="03/11/2026" nome="Rossi Giulia" voce="Quota associativa" dettaglio="ricevuta 141/2026" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="05/11/2026" nome="Affitto palestra novembre" voce="Affitto sala" dettaglio="bonifico" tipo="Uscita" iconaTipo="uscita" entrata="" uscita="− 1.976,10 €" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="10/11/2026" nome="Versamento contanti" voce="Giroconto" dettaglio="Cassa Contanti → Conto Corrente" tipo="Giroconto" iconaTipo="giroconto" cassa="Cassa Contanti" entrata="" uscita="800,00 €" hint-size="100%,60px"></dc-import>
+      <dc-import name="RigaMovimentoCompatta" data="12/11/2026" nome="Pulizie ottobre" voce="Pulizie" dettaglio="fattura 88" tipo="Uscita" iconaTipo="uscita" cassa="Cassa Contanti" entrata="" uscita="− 240,00 €" hint-size="100%,60px"></dc-import>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

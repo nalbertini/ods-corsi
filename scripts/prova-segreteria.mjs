@@ -4522,5 +4522,26 @@ await sezione('lo scarico Satispay in prova: dice solo chi ha pagato, come il da
   ok('lo scarico vero nemmeno: i soldi sono nel versamento in banca', [vero.scritti, vero.da_decidere, await movimenti()], [0, 0, prima])
 })
 
+await sezione('i movimenti stampati: si segna, si rilegge, si risegna, si toglie', async () => {
+  // Movimenti nuovi, in fondo al file: annullarne uno non sposta i conti delle prove di prima.
+  const nuovo = (descrizione) => ({ tipo: 'uscita', data: '2026-09-20', importo: 300, voceId: cx.aff, cassaId: cx.conto, descrizione })
+  const x = { id: await s.registraMovimento(nuovo('Da stampare uno')) }
+  const dopo = async () => (await s.movimentiStampati())?.get(x.id)
+  await s.segnaStampati([{ riga: x.id, impronta: 'v1' }], true)
+  const letto = await dopo()
+  ok('segnato, si rilegge con l\'impronta, chi e quando', [letto?.impronta, letto?.da, typeof letto?.il], ['v1', 'Segreteria di prova', 'string'])
+  await s.segnaStampati([{ riga: x.id, impronta: 'v2' }], true)
+  ok('risegnato con un\'impronta nuova la sovrascrive', [(await dopo())?.impronta, (await s.movimentiStampati()).size], ['v2', 1])
+  await s.segnaStampati([{ riga: x.id, impronta: 'v2' }], false)
+  ok('tolto, sparisce', await dopo(), undefined)
+  const annullato = { id: await s.registraMovimento(nuovo('Da stampare due')) }
+  await s.annullaMovimento(annullato.id)
+  ok('un movimento annullato non si segna', (await errore(() => s.segnaStampati([{ riga: annullato.id, impronta: 'v1' }], true))).includes('annullat'), true)
+  ok('…e non è entrato niente', (await s.movimentiStampati()).size, 0)
+  ok('una riga senza id non si segna', (await errore(() => s.segnaStampati([{ riga: '', impronta: 'v1' }], true))).includes('non si riconosce'), true)
+  ok('…né una senza impronta', (await errore(() => s.segnaStampati([{ riga: x.id, impronta: '' }], true))).includes('non si riconosce'), true)
+  ok('tutto o niente: con un annullato fra i due, nessuno dei due', [(await errore(() => s.segnaStampati([{ riga: x.id, impronta: 'v1' }, { riga: annullato.id, impronta: 'v1' }], true))).includes('annullat'), (await s.movimentiStampati()).size], [true, 0])
+})
+
 console.log(guai ? `\n${guai} COSE NON TORNANO` : '\nTUTTO A POSTO')
 process.exit(guai ? 1 : 0)
