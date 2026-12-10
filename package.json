@@ -1,7 +1,7 @@
 {
   "name": "ods-corsi",
   "private": true,
-  "version": "0.259.32",
+  "version": "0.260.0",
   "type": "module",
   "description": "Calendario dei corsi e registro delle presenze per Officine Dello Sport - Collegno",
   "scripts": {
@@ -42,6 +42,7 @@
     "prova:accesso-google": "node scripts/prova-accesso-google.mjs",
     "prova:righe-dovute": "node scripts/prova-righe-dovute.mjs",
     "prova:conteggi-dovuti": "node scripts/prova-conteggi-dovuti.mjs",
+    "prova:scadenza-corsi": "node scripts/prova-scadenza-corsi.mjs",
     "prova:segreteria": "node scripts/prova-segreteria.mjs",
     "prova:segreteria-comune": "node scripts/prova-segreteria-comune.mjs",
     "prova:segreteria-ordine": "node scripts/prova-segreteria-ordine.mjs",

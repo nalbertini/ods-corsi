@@ -25,7 +25,7 @@ import { altraDellaCoppia, campiDiversi, coppieDoppioni, cosaPassa, indirizziPer
 import { PagatoPrima } from './PagatoPrima'
 import { CellaSollecito, SollecitoWhatsApp, useSollecito } from './Sollecito'
 import { cellaSollecito, fraseSollecitato, quotaNelVecchioDi } from '../../lib/sollecito'
-import { corsiDaPagare, nonPagati, statoCorsi, testoCorsoBreve, type StatoCorso } from '../../lib/corsiDaPagare'
+import { corsiDaPagare, nonPagati, scadenzaCorsi, statoCorsi, testoCorsoBreve, type StatoCorso } from '../../lib/corsiDaPagare'
 import { bollinoCorso, iscrizioniDellaScheda, riquadroCertificato, riquadroDocumento } from '../../lib/schedeIscritto'
 import { pagatoNelVecchio, soloQueste } from '../../lib/pagatoPrima'
 import { Icona, ICONE_ISCRITTI } from '../Icons'
@@ -346,7 +346,8 @@ export function Iscritti({
     certificato: (p) => GUAIO_CERTIFICATO[statoCertificato(p, oggi)],
     // La tessera da sistemare sta nella colonna QUOTA: pesa come un guaio piccolo.
     quota: (p) => GUAIO_PAGA[comePaga(p, oggi)] + Number(senzaTessera(tesseraDi(p))),
-    corsi: (p) => suoiCorsi(p).join(', '),
+    // Prima chi è scaduto o sta per scadere; chi non ha scadenze dopo, per nome del corso.
+    corsi: (p) => scadenzaCorsi(statiDi(p), oggi)?.ordine ?? suoiCorsi(p).join(', '),
     contatto: (p) => p.telefono ?? p.email,
     frequenza: (p) => {
       const f = freq.dato?.get(p.id)
@@ -584,6 +585,8 @@ export function Iscritti({
               // Col filtro, al posto dei corsi quelli da pagare con la data: si legge chi sollecitare per cosa.
               const suoi = corsiScaduti ? scopertiDi(p).map(testoCorsoBreve) : suoiCorsi(p).filter((n): n is string => !!n)
               const cella = cellaCorsi(suoi, corsiScaduti)
+              // Col filtro le date ci sono già, una per corso.
+              const scadenza = corsiScaduti ? null : scadenzaCorsi(statiDi(p), oggi)
               const stato = statoPerElenco(p, oggi, tesseraDi(p))
               const tel = paroleTelefono(p, oggi, tesseraDi(p))
               const barra = percentualeBarra(f)
@@ -650,6 +653,11 @@ export function Iscritti({
                   <span role="cell" className="sg-cella-corsi" data-a-capo={corsiScaduti || undefined} title={cella.altri ? cella.title : undefined}>
                     {cella.visibili.join(corsiScaduti ? ' · ' : ', ') || '—'}
                     {cella.altri > 0 && <span className="sg-cella-piu">+{cella.altri}</span>}
+                    {scadenza && (
+                      <span className="sg-cella-scadenza">
+                        <SegnoStato tono={scadenza.tono} parola={scadenza.testo} title={scadenza.titolo} />
+                      </span>
+                    )}
                   </span>
                   <span role="cell" className="sg-cella-contatto" data-manca={!(p.email || p.telefono) || undefined}>
                     {(p.telefono || p.email) && <span className="sg-icona-contatto"><Icona nome={p.telefono ? 'telefono' : 'email'} misura={14} /></span>}
@@ -1327,7 +1335,7 @@ function Scheda({
             {correnti.map((i) => {
               const c = corsi.get(i.corsoId)
               const sc = statiCorsi?.find((x) => x.corsoId === i.corsoId)
-              const b = sc && bollinoCorso(sc)
+              const b = sc && bollinoCorso(sc, oggi)
               return (
                 <Stato key={i.corsoId} nome={(c?.nome ?? 'Corso').toUpperCase()} sotto={`dal ${dataLunga(i.dal)}${i.al ? ` · fino al ${dataLunga(i.al)}` : ''}`}>
                   {b && <Bollino tono={b.tono}>{b.parola}</Bollino>}
