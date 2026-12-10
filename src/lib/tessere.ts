@@ -395,3 +395,23 @@ export function timbroTessera(
   if (peggiore.stato === 'in_scadenza') return { tono: 'giallo', parola: `SCADE A ${MESI[Number(peggiore.al!.slice(5, 7)) - 1]}`, righe }
   return { tono: 'rosso', parola: peggiore.stato === 'manca' ? 'NO TESSERA' : 'SCADUTA', righe }
 }
+
+/** Gli enti con la loro casella in ISCRITTI: la segreteria spunta chi ha rinnovato sul sito della federazione. */
+export const ENTI_CASELLE = ['FIPE', 'FIJLKAM'] as const
+
+/**
+ * La casella di un ente in ISCRITTI: spuntata se una tessera da atleta di
+ * quell'ente vale oggi. Una dal RASD la ferma (si cambia solo dalla scheda);
+ * togliendo la spunta si tolgono le tessere a mano che la tengono accesa.
+ */
+export function casellaTessera(tessere: Array<Pick<TesseraSeg, 'id' | 'ente' | 'tipo' | 'dal' | 'al' | 'origine'>>, ente: string, oggi: string): { spuntata: boolean; daRasd: boolean; daTogliere: string[] } {
+  const valide = tessere.filter((t) => t.ente === ente && daAtleta(t) && t.dal <= oggi && t.al >= oggi)
+  const daRasd = valide.some((t) => t.origine === 'rasd')
+  return { spuntata: valide.length > 0, daRasd, daTogliere: daRasd ? [] : valide.flatMap((t) => (t.id ? [t.id] : [])) }
+}
+
+/** La tessera che crea la spunta: da praticante, da oggi al 31 dicembre, col codice «—» (il numero vero sta sul sito della federazione). */
+export const tesseraDaSpunta = (personaId: string, ente: string, oggi: string): { personaId: string; ente: string; tipo: TipoTessera; codice: string; dal: string; origine: 'manuale' } => ({ personaId, ente, tipo: 'praticante', codice: '—', dal: oggi, origine: 'manuale' })
+
+/** La tessera che ANNULLA rimette dopo una spunta tolta: la stessa, numero compreso (il «—» non lo ricostruirebbe). */
+export const tesseraDaRimettere = (personaId: string, t: Pick<TesseraSeg, 'ente' | 'tipo' | 'codice' | 'dal'>): ReturnType<typeof tesseraDaSpunta> => ({ personaId, ente: t.ente, tipo: t.tipo, codice: t.codice || '—', dal: t.dal, origine: 'manuale' })

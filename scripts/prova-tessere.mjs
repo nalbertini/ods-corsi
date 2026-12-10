@@ -262,6 +262,44 @@ console.log('\nTogliere una tessera e rimetterla com\'era (ANNULLA)')
   ok('rimessa: stessi dati, anche «dal RASD»', [dopo.tipo, dopo.codice, dopo.al, dopo.origine], [prima.tipo, prima.codice, prima.al, prima.origine])
 }
 
+console.log('\nLe caselle FIPE e FIJLKAM di ISCRITTI (canvas docs/design-canvas/iscritti-fipe-fijlkam)')
+{
+  const OGGI = '2026-12-10'
+  const M = (ente, dal, al, origine = 'manuale', tipo = 'praticante', id = `${ente}-${dal}`) => ({ id, ente, tipo, dal, al, origine })
+  const c = (tessere, ente = 'FIPE') => m.casellaTessera(tessere, ente, OGGI)
+  ok('gli enti delle caselle, in ordine', m.ENTI_CASELLE, ['FIPE', 'FIJLKAM'])
+  ok('nessuna tessera: vuota', c([]), { spuntata: false, daRasd: false, daTogliere: [] })
+  ok('una a mano valida oggi: spuntata, si toglie lei', c([M('FIPE', '2026-12-10', '2026-12-31')]), { spuntata: true, daRasd: false, daTogliere: ['FIPE-2026-12-10'] })
+  ok('una dell\'altro ente non conta', c([M('FIJLKAM', '2026-01-01', '2026-12-31')]).spuntata, false)
+  ok('una scaduta: vuota', c([M('FIPE', '2025-01-01', '2025-12-31')]).spuntata, false)
+  ok('una che comincia più avanti: vuota (oggi non vale)', c([M('FIPE', '2027-01-01', '2027-12-31')]).spuntata, false)
+  ok('una da dirigente: vuota', c([M('FIPE', '2026-01-01', '2026-12-31', 'manuale', 'dirigente')]).spuntata, false)
+  ok('una da agonista: spuntata', c([M('FIPE', '2026-01-01', '2026-12-31', 'manuale', 'agonista')]).spuntata, true)
+  ok('una dal RASD: spuntata, ferma, niente da togliere', c([M('FIPE', '2026-01-01', '2026-12-31', 'rasd')]), { spuntata: true, daRasd: true, daTogliere: [] })
+  ok('RASD e a mano insieme: ferma (la toglie solo la scheda)', c([M('FIPE', '2026-01-01', '2026-12-31', 'rasd'), M('FIPE', '2026-12-10', '2026-12-31')]).daRasd, true)
+  ok('ANNULLA rimette la tessera tolta com\'era, numero vero compreso', m.tesseraDaRimettere('p1', { id: 'x', ente: 'FIJLKAM', tipo: 'agonista', codice: '123', dal: '2026-03-01', al: '2026-12-31', origine: 'manuale' }), { personaId: 'p1', ente: 'FIJLKAM', tipo: 'agonista', codice: '123', dal: '2026-03-01', origine: 'manuale' })
+  ok('l\'ultimo giorno dell\'anno la casella è ancora spuntata', m.casellaTessera([{ id: 'a', ente: 'FIPE', tipo: 'praticante', dal: '2026-12-10', al: '2026-12-31', origine: 'manuale' }], 'FIPE', '2026-12-31').spuntata, true)
+  ok('la spunta: praticante, codice «—», da oggi, a mano', m.tesseraDaSpunta('p1', 'FIPE', OGGI), { personaId: 'p1', ente: 'FIPE', tipo: 'praticante', codice: '—', dal: OGGI, origine: 'manuale' })
+
+  // In prova come sul database: la spunta crea una tessera fino al 31/12 che accende la casella, e togliendola si spegne.
+  const s = m.creaSegreteriaProva()
+  const chi = (await s.persone())[0].id
+  const mie = async () => (await s.tessere()).elenco.filter((t) => t.personaId === chi)
+  const prima = (await mie()).filter((t) => t.ente === 'FIPE' && t.origine === 'rasd').length
+  if (!prima) {
+    await s.aggiungiTessera(m.tesseraDaSpunta(chi, 'FIPE', OGGI))
+    const t = (await mie()).find((x) => x.ente === 'FIPE' && x.dal === OGGI)
+    ok('spuntata in prova: fino al 31 dicembre', [t.al, t.codice, t.origine], ['2026-12-31', '—', 'manuale'])
+    ok('in prova la casella si accende', m.casellaTessera(await mie(), 'FIPE', OGGI).spuntata, true)
+    for (const id of m.casellaTessera(await mie(), 'FIPE', OGGI).daTogliere) await s.togliTessera(id)
+    ok('tolta la spunta: si spegne', m.casellaTessera(await mie(), 'FIPE', OGGI).spuntata, false)
+  } else ok('la prima persona di prova non ha già la FIPE dal RASD', prima, 0)
+
+  const { readFileSync } = await import('node:fs')
+  const iscritti = readFileSync('src/components/segreteria/Iscritti.tsx', 'utf8')
+  ok('il click sulla casella non apre la scheda', /CasellaTessera[\s\S]{0,1500}stopPropagation/.test(iscritti), true)
+}
+
 console.log('\nLa quinta casella di COSA MANCA (scelta A del canvas, confermata)')
 {
   const C = m.cosaManca

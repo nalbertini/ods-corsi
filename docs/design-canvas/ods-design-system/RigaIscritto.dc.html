@@ -37,6 +37,9 @@
       </sc-for>
     </span>
   </sc-if>
+  <sc-for list="{{federazioni}}" as="f" hint-placeholder-count="2">
+    <span style="order: {{o.quota}}; display: {{o.mostraStato}}; justify-content: center; align-items: center"><span role="checkbox" aria-checked="{{f.aria}}" aria-label="Tessera {{f.ente}}" title="{{f.titolo}}" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid {{f.bordo}}; border-radius: 4px; background: {{f.fondo}}; color: #ffffff; font-size: 16px; font-weight: 700; line-height: 1">{{f.segno}}</span></span>
+  </sc-for>
   <span title="{{titoloFreq}}" style="order: {{o.freq}}; font-family: {{fam}}; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; text-align: right; color: {{coloreFreq}}">{{frequenza}}<sc-if value="{{barra}}" hint-placeholder-val="{{ false }}"><span style="display: block; width: 100%; max-width: 56px; height: 5px; margin: 5px 0 0 auto; border-radius: 3px; background: {{c.surface2}}; overflow: hidden"><span style="display: block; height: 100%; width: {{barra}}; background: {{coloreFreq}}"></span></span></sc-if></span>
   <sc-if value="{{conSollecito}}" hint-placeholder-val="{{ false }}">
     <span style="order: 7; display: flex; flex-direction: column; align-items: {{s.allinea}}; gap: 4px; padding: 6px 0; grid-column: {{s.colonna}}">
@@ -47,7 +50,7 @@
   </sc-if>
 </div>
 </x-dc>
-<script data-dc-script data-props='{"nome":{"editor":"text","default":"Rossi Giulia"},"corsi":{"editor":"text","default":"Judo kids, Pilates"},"contatto":{"editor":"text","default":"333 1234567"},"bollini":{"editor":"text","default":"CERTIFICATO:verde|QUOTA:giallo"},"frequenza":{"editor":"text","default":"5/8"},"poco":{"editor":"boolean","default":false},"daStampare":{"editor":"boolean","default":false},"stato":{"editor":"enum","options":["normale","scelta","spenta"],"default":"normale"},"griglia":{"editor":"text","default":"1.2fr 1.4fr 1.3fr 150px 80px"},"sollecito":{"editor":"enum","options":["","tasto","fisso","manca","sbagliato","tessera","vecchio"],"default":""},"sollecitato":{"editor":"text","default":""},"telefono":{"editor":"boolean","default":false},"proposta":{"editor":"boolean","default":false},"piu":{"editor":"text","default":""},"quota":{"editor":"text","default":""},"minorenne":{"editor":"boolean","default":false},"famiglia":{"editor":"text","default":""},"colonnaFamiglia":{"editor":"boolean","default":false},"parole":{"editor":"text","default":""},"altri":{"editor":"text","default":""},"cognome":{"editor":"text","default":""},"$preview":{"width":900,"height":70}}'>
+<script data-dc-script data-props='{"nome":{"editor":"text","default":"Rossi Giulia"},"corsi":{"editor":"text","default":"Judo kids, Pilates"},"contatto":{"editor":"text","default":"333 1234567"},"bollini":{"editor":"text","default":"CERTIFICATO:verde|QUOTA:giallo"},"frequenza":{"editor":"text","default":"5/8"},"poco":{"editor":"boolean","default":false},"daStampare":{"editor":"boolean","default":false},"stato":{"editor":"enum","options":["normale","scelta","spenta"],"default":"normale"},"griglia":{"editor":"text","default":"1.2fr 1.4fr 1.3fr 150px 80px"},"sollecito":{"editor":"enum","options":["","tasto","fisso","manca","sbagliato","tessera","vecchio"],"default":""},"sollecitato":{"editor":"text","default":""},"telefono":{"editor":"boolean","default":false},"proposta":{"editor":"boolean","default":false},"piu":{"editor":"text","default":""},"quota":{"editor":"text","default":""},"minorenne":{"editor":"boolean","default":false},"famiglia":{"editor":"text","default":""},"colonnaFamiglia":{"editor":"boolean","default":false},"parole":{"editor":"text","default":""},"altri":{"editor":"text","default":""},"cognome":{"editor":"text","default":""},"federazioni":{"editor":"text","default":""},"$preview":{"width":900,"height":70}}'>
 // Riproduzione 1:1 della riga della tabella ISCRITTI: .sg-riga-iscritto + .sg-iscritto (src/styles.css righe 1544 e
 // 1586-1593, 1599) usata in src/components/segreteria/Iscritti.tsx (righe 286-317). Alta almeno 50px, padding 0 14px,
 // filetto sotto 1px `surface-2`. Nome 15px 600 (+ DA STAMPARE, .sg-tag, se il certificato e' un file da stampare e
@@ -92,6 +95,9 @@
 // padding 2px 8px, raggio 999px, fondo surface-2 (celeste).
 // (`:root[data-look='sito']`): la riga scelta non prende un fondo colorato ma bianco con il contorno blu #14709f (sotto un testo giallo scuro il
 // celeste non arriva a 4,5:1); l'ultima colonna e i segni sono in Inter, i segni senza segno davanti (Badge).
+// COSTRUITO (../iscritti-fipe-fijlkam/): `federazioni` («FIPE:si|FIJLKAM:no», tono si / no / rasd) aggiunge, dopo QUOTA, una cella per ente
+// con una casella 24px (bordo 2px `text`, raggio 4px; spuntata: fondo `text` e ✓ bianco). Spuntata = una tessera di quell'ente valida oggi.
+// `rasd` = la tessera viene dal RASD: spuntata in `dim`, non si toglie da qui. La griglia ha due colonne in piu' (64px l'una).
 const T = {
   sito: { bg: '#eef5fa', surface: '#ffffff', surface2: '#cfe6f4', line: '#cfe6f4', lineSoft: '#cfe6f4', text: '#0d2a3d', sec: '#0d2a3d', dim: '#46606f', rosso: '#e4292a', giallo: '#f4c31b', verde: '#12913f', gialloTesto: '#8f6a00', verdeTesto: '#0b7a33', rossoTesto: '#b81d1d', suColore: '#0d2a3d', tasto: '#0d2a3d', menu: '#0d2a3d', blu: '#14709f' },
 };
@@ -123,6 +129,12 @@ const stato = p.stato || 'normale';
       // Col telefono la proposta toglie CORSI, CONTATTO, CERTIFICATO e QUOTA dalla griglia: vuote resterebbero celle e manderebbero 30 GIORNI a capo.
       // Con `quota` la colonna dello stato si divide in due (CERTIFICATO, QUOTA) e le altre scalano di uno.
       o: prop ? { largo: 'auto', mostraStato: tel ? 'none' : 'flex', forma: 'pallino', stato: 2, quota: 3, corsi: quota.length ? 4 : 3, contatto: quota.length ? 5 : 4, freq: 6, verso: 'row', allinea: 'center', gap: '6px 10px', capo: 'nowrap', mostra: tel ? 'none' : 'block' } : { stato: 4, quota: 4, corsi: 2, contatto: 3, freq: 5, verso: 'column', allinea: 'flex-start', gap: '4px', capo: 'normal', mostra: 'block', mostraStato: 'flex', largo: 'auto', forma: 'tag' },
+      federazioni: String(p.federazioni || '').split('|').map((x) => x.trim()).filter(Boolean).map((x) => {
+        const [ente, tono = 'no'] = x.split(':');
+        const si = tono !== 'no';
+        return { ente, aria: si ? 'true' : 'false', segno: si ? '✓' : '', fondo: si ? (tono === 'rasd' ? c.dim : c.text) : c.surface,
+          bordo: tono === 'rasd' ? c.dim : c.text, titolo: tono === 'rasd' ? `Tessera ${ente} dal RASD` : si ? `Tessera ${ente} valida` : `Nessuna tessera ${ente}` };
+      }),
       conQuota: quota.length > 0, quota,
       conParole: tel && prop && parole.length > 0, parole: parole.slice(0, 2),
       // Le parole oltre le prime due non si vedono: «+1 altro», «+2 altri» in `dim` (.sg-stato-altri), il resto e' nella scheda.

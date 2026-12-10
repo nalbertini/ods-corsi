@@ -280,6 +280,8 @@ quando arriva la prova.
 - Gare: `gareDellaSettimana` è provata, il collegamento in `Settimana.tsx` no.
 - Pagati di stagione (`Ricevute.tsx`): «un bonifico da assegnare non conta» sta nel `.tsx`, che passa solo i pagamenti a mano. Nessuna prova lo tiene (DA FARE: regola in `src/lib`).
 - Scheda iscritto: il cablaggio di «Segna/Togli» nel menu Altro (`Iscritti.tsx`) sta nel `.tsx`; le regole sono provate, il collegamento no. Solo collaudo a mano.
+- Caselle FIPE e FIJLKAM (`CasellaTessera`, `Iscritti.tsx`): regole provate in lib, collegamento no (grigia, crea/togli). Un RASD non si toglie comunque. Solo collaudo a mano. DA FARE in `prova-tessere.mjs`.
+- Caselle FIPE e FIJLKAM: «sul telefono no» (sotto 1200px) è solo CSS in `segreteria.css`, nessuna prova.
 
 - Tasti grandi del tablet: `Tablet.tsx` e `TabletPin.tsx` usano `TRATTO_TABLET`,
   ma `prova:icone` controlla solo la costante. Il tratto a 1,75 passa tutte le

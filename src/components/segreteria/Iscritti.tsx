@@ -9,7 +9,7 @@ import { stagioneDi } from '../../lib/costi'
 import { cfTornaColNome, cfTornaConLaData, cfValido } from '../../lib/codiceFiscale'
 import { comuneDalCap, conIlComune, etichettaTendina, fraseDellaScelta } from '../../lib/comuneDalCap'
 import { chiaveGiorno, giornoPerEsteso, oraDi } from '../../lib/sala'
-import { conTessere, incrocioDaMostrare, SEGNALA_TESSERE, senzaTessera, tesseratoSenzaCorso, timbroTessera, type RigaIncrocio, type TesseraSeg } from '../../lib/tessere'
+import { casellaTessera, conTessere, ENTI_CASELLE, incrocioDaMostrare, SEGNALA_TESSERE, tesseraDaRimettere, tesseraDaSpunta, senzaTessera, tesseratoSenzaCorso, timbroTessera, type RigaIncrocio, type TesseraSeg } from '../../lib/tessere'
 import { APRI_SCHEDA, idLinguetta, idPannello, schedaDellaSezione, schedaIniziale, SCHEDE, segniSchede, serveCambiare, tastoScheda, type IdScheda } from '../../lib/schedaSezioni'
 import { ICONE_SCHEDA_ISCRITTO } from '../Icons'
 import { ImportaTessere, TessereDellaPersona } from './Tessere'
@@ -229,6 +229,9 @@ export function Iscritti({
   if (conTessereLette)
     for (const r of incrocioDaMostrare(conTessere(tutti, tessere.dato!.elenco), corsi.dato ?? [], oggi)) incroci.set(r.personaId, [...(incroci.get(r.personaId) ?? []), r])
   const tesseraDi = (p: PersonaSeg) => incroci.get(p.id) ?? []
+  // Le tessere di ognuno, per le caselle FIPE e FIJLKAM: senza elenco le caselle restano vuote e ferme.
+  const tesserePer = new Map<string, TesseraSeg[]>()
+  if (conTessereLette) for (const t of tessere.dato!.elenco) if (t.personaId) tesserePer.set(t.personaId, [...(tesserePer.get(t.personaId) ?? []), t])
   const statiDi = (p: PersonaSeg) => (listino.dato && corsi.dato ? statoCorsi(p, corsi.dato, listino.dato.listino, oggi) : undefined)
   const scopertiDi = (p: PersonaSeg) => (listino.dato && corsi.dato ? corsiDaPagare(p, corsi.dato, listino.dato.listino, oggi) : [])
   const nFilePrima = tutti.filter((p) => certificatoDaStampare(p.certificato)).length
@@ -566,6 +569,9 @@ export function Iscritti({
             <span role="columnheader" className="sg-etichetta">FAMIGLIA</span>
             {colonna('certificato', 'CERTIFICATO', { numeri: true, icona: 'certificato' })}
             {colonna('quota', 'QUOTA', { numeri: true, icona: 'quota' })}
+            {ENTI_CASELLE.map((ente) => (
+              <span key={ente} role="columnheader" className="sg-etichetta sg-cella-tessera">{ente}</span>
+            ))}
             {colonna('corsi', 'CORSI', { icona: 'corso' })}
             {colonna('contatto', 'CONTATTO', { icona: 'telefono' })}
             {colonna('frequenza', <TestaStretta parola="30 GIORNI" corta="30 GG" />, { numeri: true, destra: true, icona: 'calendario' })}
@@ -628,6 +634,19 @@ export function Iscritti({
                       <SegnoElenco key={s.parola} s={s} />
                     ))}
                   </span>
+                  {ENTI_CASELLE.map((ente) => (
+                    <CasellaTessera key={ente} ente={ente} chi={`${p.cognome} ${p.nome}`} tessere={conTessereLette ? (tesserePer.get(p.id) ?? []) : undefined} oggi={oggi} spunta={() => fai(() => d.aggiungiTessera(tesseraDaSpunta(p.id, ente, oggi)), `${ente}: tessera fino al 31/12`, tessere.ricarica)} togli={(ids) => {
+                      // Si cancella subito, ma un clic sbagliato si rimedia: ANNULLA rimette le stesse tessere, numero compreso.
+                      const tolte = (tesserePer.get(p.id) ?? []).filter((t) => t.id && ids.includes(t.id))
+                      return fai(() => Promise.all(ids.map((id) => d.togliTessera(id))), undefined, async () => {
+                        await tessere.ricarica()
+                        avvisa(`${ente}: tessera tolta`, false, {
+                          etichetta: 'Annulla',
+                          fa: () => void fai(() => Promise.all(tolte.map((t) => d.aggiungiTessera(tesseraDaRimettere(p.id, t)))), `${ente}: tessera rimessa`, tessere.ricarica),
+                        })
+                      })
+                    }} />
+                  ))}
                   <span role="cell" className="sg-cella-corsi" data-a-capo={corsiScaduti || undefined} title={cella.altri ? cella.title : undefined}>
                     {cella.visibili.join(corsiScaduti ? ' · ' : ', ') || '—'}
                     {cella.altri > 0 && <span className="sg-cella-piu">+{cella.altri}</span>}
@@ -672,6 +691,27 @@ export function Iscritti({
 }
 
 type Fai = ReturnType<typeof useAvviso>['fai']
+
+/** La casella FIPE o FIJLKAM di una riga: spuntata se la tessera vale oggi, grigia e ferma se viene dal RASD. */
+function CasellaTessera({ ente, chi, tessere, oggi, spunta, togli }: { ente: string; chi: string; tessere?: TesseraSeg[]; oggi: string; spunta: () => unknown; togli: (ids: string[]) => unknown }) {
+  const c = tessere ? casellaTessera(tessere, ente, oggi) : null
+  return (
+    // Il click è per la casella, non per la riga: la scheda non si apre.
+    <span role="cell" className="sg-cella-tessera" onClick={(e) => e.stopPropagation()}>
+      {c && (
+        <input
+          type="checkbox"
+          className="sg-casella-tessera"
+          aria-label={`Tessera ${ente} di ${chi}${c.daRasd ? ', dal RASD: si cambia dalla scheda' : ''}`}
+          title={c.daRasd ? 'Tessera dal RASD: si cambia dalla scheda' : undefined}
+          checked={c.spuntata}
+          disabled={c.daRasd}
+          onChange={() => (c.spuntata ? togli(c.daTogliere) : spunta())}
+        />
+      )}
+    </span>
+  )
+}
 
 function Nuovo({
   d,
