@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.260.0 — 10 dicembre 2026
+
+### Novità
+
+- La scadenza dei corsi pagati in ISCRITTI e nella scheda
+
 ## 0.259.32 — 9 dicembre 2026
 
 ### Risolto
