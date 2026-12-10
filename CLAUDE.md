@@ -78,6 +78,10 @@ Le stesse girano su ogni PR (`.github/workflows/controlla.yml`).
   sono verdi e non ci sono conflitti: il sì dell'utente c'è già. Tranne
   quando cambia `supabase/`: lì prima si lanciano i file sul database vero
   (li lancia Claude), se no l'app pubblicata cerca cose che non ci sono.
+- Su `main` non ci sono prove obbligatorie (una regola bloccherebbe il push
+  della versione di `pubblica.yml`), quindi GitHub unisce anche con le prove
+  ancora in corso: `gh pr merge --auto` unisce subito. Si unisce con
+  `gh pr merge --merge` solo dopo che `gh pr checks` è tutto verde, mai prima.
 
 ## graphify
 
