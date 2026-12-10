@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.260.1 — 10 dicembre 2026
+
+### Modificato
+
+- Regola: si unisce solo a prove verdi
+
 ## 0.260.0 — 10 dicembre 2026
 
 ### Novità
