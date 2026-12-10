@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.261.0 — 10 dicembre 2026
+
+### Novità
+
+- In MOVIMENTI una casella «Stampato» su ogni riga e, in MOSTRA, «Da stampare»
+
 ## 0.260.1 — 10 dicembre 2026
 
 ### Modificato
