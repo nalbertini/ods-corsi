@@ -2099,6 +2099,26 @@ export function creaSegreteriaProva(): DatiSegreteria {
       return riepilogoCollegamenti(righeDelloStorico(), personePerNome())
     },
 
+    async movimentiStampati() {
+      return new Map(Object.entries(a().movimentiStampati ?? {}))
+    },
+
+    async segnaStampati(righe, stampato) {
+      // Come `segna_stampati` (169): tutti o nessuno, un annullato non si spunta.
+      if (righe.length > 500) throw new Error('Al massimo 500 movimenti alla volta: restringi il filtro')
+      if (righe.some((r) => !r.riga || (stampato && !r.impronta))) throw new Error('Un movimento della scelta non si riconosce: ricarica la pagina')
+      const annullati = new Set(contabilita().movimenti.filter((m) => m.annullatoIl).map((m) => m.id))
+      if (stampato && righe.some((r) => annullati.has(r.riga))) throw new Error('Un movimento annullato non si segna stampato: toglilo dalla scelta')
+      const tutti = { ...(a().movimentiStampati ?? {}) }
+      const il = new Date().toISOString()
+      for (const r of righe) {
+        if (!stampato) delete tutti[r.riga]
+        else if (tutti[r.riga]?.impronta !== r.impronta) tutti[r.riga] = { impronta: r.impronta, da: 'Segreteria di prova', il }
+      }
+      a().movimentiStampati = tutti
+      salva()
+    },
+
     async esitiCollegamentiPersona() {
       return esitiCollegamenti(righeDelloStorico(), personePerNome())
     },

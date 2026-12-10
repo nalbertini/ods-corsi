@@ -240,6 +240,7 @@ const MANCA_MOVIMENTI_PERSONA = 'Il database non è ancora aggiornato per colleg
 const MANCA_PAGATI = 'Pagare i compensi non è ancora attivo sul database: va lanciato 81-compensi-pagati.sql'
 const MANCA_DAL_BONIFICO = 'Pagare i compensi con un bonifico già in banca non è ancora attivo sul database: va lanciato 154-compensi-dal-bonifico.sql'
 const MANCA_FIRMA = 'Segnare chi non c’era e «a lezione basta uno» non sono ancora attivi sul database: va lanciato 82-manca-la-firma.sql'
+const MANCA_STAMPATI = 'La casella «Stampato» non è ancora attiva sul database: va lanciato 169-movimenti-stampati.sql'
 const MANCA_EXTRA = 'Le ricevute di compenso extra non sono ancora attive sul database: va lanciato 96-compensi-extra.sql'
 const MANCA_COMPENSI = 'Le ricevute dei compensi non sono ancora attive sul database: va lanciato 80-ricevute-compensi.sql'
 const MANCA_LETTERE = 'Le lettere d’incarico non sono ancora attive sul database: va lanciato 79-lettere-incarico.sql'
@@ -248,6 +249,8 @@ const TABELLE_DOPO: Array<[RegExp, string]> = [
   [/chiusure_cassa/, MANCA_CHIUSURA],
   [/cambi_voce/, MANCA_CAMBIA_VOCE],
   [/collegamenti_persona/, MANCA_MOVIMENTI_PERSONA],
+  // Prima di `movimenti`, che le somiglia.
+  [/movimenti_stampati|segna_stampati/, MANCA_STAMPATI],
   [/voci_contabili|relation "(public\.)?(casse|movimenti)"|table 'public\.(casse|movimenti)'/, MANCA_CONTABILITA],
   [/sito_punti/, 'I punti delle persone nelle foto non sono ancora attivi sul database: va lanciato 138-sito-punti.sql'],
   [/sito_pagine|sito_menu|sito_redirect|salva_bozza_sito|pubblica_pagina_sito|cambia_indirizzo_sito|salva_menu_sito/, MANCA_SITO],
@@ -455,6 +458,7 @@ function guaio(e: { message?: string; code?: string } | null): Error {
     return new Error(MANCA_FIRMA)
   // Prima di /ricevuta_compenso/, che la contiene.
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /compenso_extra/.test(e.message ?? '')) return new Error(MANCA_EXTRA)
+  if ((e?.code === 'PGRST202' || e?.code === '42883') && /segna_stampati/.test(e.message ?? '')) return new Error(MANCA_STAMPATI)
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /ricevuta_compenso/.test(e.message ?? '')) return new Error(MANCA_COMPENSI)
   // Prima di /ricevut/ e /pagamento_diretto/: assegnare un movimento arriva con 135-assegna-movimento.sql.
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /assegna_movimento|ricevuta_da_movimento|ricevuta_movimento/.test(e.message ?? ''))
@@ -2002,6 +2006,18 @@ export function creaSegreteriaSupabase(db: SupabaseClient): DatiSegreteria {
 
     async annullaMovimento(id) {
       ok(await db.rpc('annulla_movimento', { id }))
+    },
+
+    async movimentiStampati() {
+      const r = await tutteLeRighe((prima, ultima) => db.from('movimenti_stampati').select('riga, impronta, il, chi:persone!da ( nome, cognome )').order('riga').range(prima, ultima))
+      // Senza 169 MOVIMENTI si apre come prima, senza la casella.
+      if (nonCeAncora(r.error)) return null
+      const righe = ok(r) as unknown as Array<{ riga: string; impronta: string; il: string; chi: { nome: string; cognome: string } | null }>
+      return new Map(righe.map((x) => [x.riga, { impronta: x.impronta, il: x.il, ...(x.chi ? { da: nome(x.chi) } : {}) }]))
+    },
+
+    async segnaStampati(righe, stampato) {
+      ok(await db.rpc('segna_stampati', { righe, stampato }))
     },
 
     async importaMovimentiBanca(dati) {

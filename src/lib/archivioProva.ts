@@ -189,6 +189,8 @@ export interface Archivio {
   casse?: Cassa[]
   voci?: VoceContabile[]
   movimenti?: MovimentoManuale[]
+  /** Le spunte «Stampato» dei movimenti (169-movimenti-stampati.sql), per id della riga. */
+  movimentiStampati?: Record<string, { impronta: string; da?: string; il: string }>
   /** Le chiusure della palestra (118-chiusure.sql), con com'era ogni lezione che hanno annullato. */
   chiusurePalestra?: Array<{ id: string; dal: string; al: string; salaId: string | null; prima: Record<string, StatoSessione> }>
   /** Le chiusure della Cassa Contanti (60-chiusura-cassa.sql). */

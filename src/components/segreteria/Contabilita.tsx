@@ -4,6 +4,11 @@ import { createPortal } from 'react-dom'
 import type { DatiSegreteria } from '../../lib/segreteria'
 import {
   cambiabile,
+  sceglibile,
+  conStampati,
+  improntaStampa,
+  righeDaSegnare,
+  testiStampato,
   originiMovimento, mancaDestinatario, testoConDestinatario,
   chiusuraNonPiuInRegola,
   chiusuraVisibile,
@@ -238,8 +243,12 @@ function Saldo({ nome, icona, valore, sotto, rosso }: { nome: string; icona: Ico
   )
 }
 
-function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCambiato, movimento, apriRiga, onPersona, manuali, diretti, ricevute }: { d: DatiSegreteria; azioni: HTMLElement | null; casse: Cassa[]; voci: VoceContabile[]; chiusure: ChiusuraCassa[]; righe: RigaMovimento[]; fai: Fai; avvisa: Avvisa; onCambiato: () => void; movimento?: string; apriRiga?: { id: string } | null; onPersona?: (personaId: string) => void; manuali: MovimentoManuale[]; diretti: PagamentoDiretto[]; ricevute: Ricevuta[] }) {
+function Movimenti({ d, azioni, casse, voci, chiusure, righe: righeLette, fai, avvisa, onCambiato, movimento, apriRiga, onPersona, manuali, diretti, ricevute }: { d: DatiSegreteria; azioni: HTMLElement | null; casse: Cassa[]; voci: VoceContabile[]; chiusure: ChiusuraCassa[]; righe: RigaMovimento[]; fai: Fai; avvisa: Avvisa; onCambiato: () => void; movimento?: string; apriRiga?: { id: string } | null; onPersona?: (personaId: string) => void; manuali: MovimentoManuale[]; diretti: PagamentoDiretto[]; ricevute: Ricevuta[] }) {
   const oggi = oggiARoma()
+  // La spunta «Stampato» (169-movimenti-stampati.sql): null finché il file non è lanciato, e allora né casella né «Da stampare».
+  const stampatiLetti = useCarica(() => d.movimentiStampati(), [d])
+  const conStampa = !!stampatiLetti.dato
+  const righe = useMemo(() => conStampati(righeLette, stampatiLetti.dato ?? new Map()), [righeLette, stampatiLetti.dato])
   const [f, setF] = useState<FiltriElenco>(() => filtriIniziali(oggi))
   const metti = (x: Partial<FiltriElenco>) => setF((y) => ({ ...y, ...x }))
   const [perVoci, setPerVoci] = useState(false)
@@ -284,7 +293,10 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
   const idDaAssegnare = useMemo(() => new Set(elencoDaAssegnare(manuali, diretti, ricevute, casse, voci, oggi).righe.map((r) => r.movimentoId)), [manuali, diretti, ricevute, casse, voci, oggi])
   const ctx = { ids: idDaAssegnare, esiti, nomePersona: (id: string) => nomiPersone.get(id) }
   const quantiDaAssegnare = filtraMostra(righe, 'da_assegnare', ctx).length
-  const estratto = estrattoMostra(righe, casse, f, ctx)
+  const quantiDaStampare = conStampa ? filtraMostra(righe, 'da_stampare', ctx).length : 0
+  // Sotto «Da stampare» la riga appena spuntata resta in vista finché non si cambia filtro: si vede cosa si è fatto e si torna indietro.
+  const [restano, setRestano] = useState<Set<string>>(new Set())
+  const estratto = estrattoMostra(righe, casse, f, { ...ctx, restano })
   const totali = striscia(estratto, f)
   const trovate = estratto.righe.map((x) => x.riga)
   const dellEstratto = new Map(estratto.righe.map((x) => [x.riga.id, x] as const))
@@ -292,12 +304,20 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
   const chiave = [f.testo, f.mese, f.anno, f.mostra, f.tipo].join('|')
   useEffect(() => {
     setScelti(new Set())
+    setRestano(new Set())
     setViste(RIGHE_ELENCO)
     setCambio(false)
     setCollegando(null)
   }, [chiave])
-  const scegliibili = trovate.filter(cambiabile)
-  const idScelti = righe.filter((r) => scelti.has(r.id) && cambiabile(r)).map((r) => r.id)
+  const perStampa = f.mostra === 'da_stampare'
+  const scegliibili = trovate.filter((r) => sceglibile(r, perStampa))
+  const idScelti = righe.filter((r) => scelti.has(r.id) && sceglibile(r, perStampa)).map((r) => r.id)
+  const daSegnare = conStampa ? righeDaSegnare(righe, new Set(idScelti), true) : []
+  const segna = (righeSegno: { riga: string; impronta: string }[], stampato: boolean, fatto: string) =>
+    void fai(() => d.segnaStampati(righeSegno, stampato), fatto, () => {
+      if (perStampa) setRestano((x) => new Set([...x, ...righeSegno.map((y) => y.riga)]))
+      void stampatiLetti.ricarica()
+    })
   const sceltiDelTipo = (t: 'entrata' | 'uscita') => righe.filter((r) => scelti.has(r.id) && r.tipo === t).map((r) => r.id)
   const sceltaRiep = riepilogoCambioVoce(idScelti, righe, '', voci)
   const sceltiRighe = righe.filter((r) => scelti.has(r.id) && cambiabile(r))
@@ -466,6 +486,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
               etichetta="Quali movimenti"
               voci={[
                 ['da_assegnare', `Da assegnare · ${quantiDaAssegnare}`],
+                ...(conStampa ? [['da_stampare', `Da stampare · ${quantiDaStampare}`] as const] : []),
                 ['tutti', 'Tutti'],
                 ['annullati', 'Annullati'],
               ]}
@@ -489,6 +510,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
           <FiltroMenu id="filtro-voce" nome="Voce" value={f.voce} opzioni={[['', 'Tutte'], ...vociDelFiltro(righe, f.tipo).map((n) => [n, n] as const)]} onChange={(v) => metti({ voce: v })} />
         </div>
         {esitiLetti.guaio && <span className="sg-sotto" role="status" style={{ padding: '0 16px 12px' }}>{esitiLetti.guaio}</span>}
+        {stampatiLetti.guaio && <span className="sg-sotto" role="status" style={{ padding: '0 16px 12px' }}>Le spunte «Stampato» non si leggono: ricarica la pagina. {stampatiLetti.guaio}</span>}
 
         <div className="sg-elenco-stato">
           <span role="status" ref={statoElenco} tabIndex={-1}>
@@ -548,7 +570,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
           </div>
         </div>
       ) : (
-        <div role="table" aria-label="Movimenti" className="sg-tabella">
+        <div role="table" aria-label="Movimenti" className="sg-tabella" data-con-stampato={conStampa}>
           <div role="row" className="sg-lista-testa sg-riga-movimento">
             <span role="columnheader" className="sg-scelta-riga">
               <input type="checkbox" disabled={!scegliibili.length}
@@ -563,6 +585,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
             <TestaColonna icona="banca">CASSA</TestaColonna>
             <TestaColonna icona="euro" destra>ENTRATE</TestaColonna>
             <TestaColonna icona="euro" destra>USCITE</TestaColonna>
+            {conStampa && <span role="columnheader" className="sg-etichetta sg-stampato">STAMPATO</span>}
           </div>
           <div className="sg-tabella-corpo">
             {trovate.length === 0 && (
@@ -576,9 +599,9 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
               const e = dellEstratto.get(r.id)
               const persona = lineaPersona(r, r.personaId ? nomiPersone.get(r.personaId) ?? (collegatoAMano(r) ? 'Persona collegata' : '') : '')
               return (
-              <div key={r.id} role="row" className="sg-riga-movimento sg-iscritto" data-spento={r.annullato} data-scelto={aperto?.id === r.id} data-scelta={scelti.has(r.id)} data-senza-casella={!cambiabile(r)} data-da-sistemare={rigaDaSistemare(r)} onClick={() => { if (r.origine !== 'movimento' && r.personaId && onPersona) onPersona(r.personaId); else { setScrivo(null); setAperto(r) } }}>
+              <div key={r.id} role="row" className="sg-riga-movimento sg-iscritto" data-spento={r.annullato} data-scelto={aperto?.id === r.id} data-scelta={scelti.has(r.id)} data-senza-casella={!sceglibile(r, perStampa)} data-da-sistemare={rigaDaSistemare(r)} onClick={() => { if (r.origine !== 'movimento' && r.personaId && onPersona) onPersona(r.personaId); else { setScrivo(null); setAperto(r) } }}>
                 <span role="cell" className="sg-scelta-riga" onClick={(e) => e.stopPropagation()}>
-                  {cambiabile(r) && <input type="checkbox" checked={scelti.has(r.id)} onChange={() => alterna(r.id)} aria-label={`Scegli ${r.descrizione} del ${dataRicevuta(r.data)}`} />}
+                  {sceglibile(r, perStampa) && <input type="checkbox" checked={scelti.has(r.id)} onChange={() => alterna(r.id)} aria-label={`Scegli ${r.descrizione} del ${dataRicevuta(r.data)}`} />}
                 </span>
                 <span role="cell" style={{ fontSize: 13, color: 'var(--sec)' }}>{dataRicevuta(r.data)}</span>
                 <span role="cell" style={{ fontSize: 15, fontWeight: 600, textDecoration: r.annullato ? 'line-through' : undefined }}>
@@ -618,6 +641,7 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
                 <span role="cell" className="num" style={{ fontSize: 16, fontWeight: 700, textAlign: 'right', textDecoration: r.annullato ? 'line-through' : undefined }}>
                   {e?.uscita ? `− ${soldi(e.uscita)}` : r.annullato && r.tipo === 'uscita' ? soldi(r.importo) : ''}
                 </span>
+                {conStampa && <CasellaStampato riga={r} stampato={r.stampato} onCambia={(si) => segna([{ riga: r.id, impronta: improntaStampa(r) }], si, si ? 'Segnato come stampato' : 'Tolta la spunta «Stampato»')} />}
               </div>
               )
             })}
@@ -640,13 +664,16 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
         <div className="sg-barra-scelta" role="region" aria-label="Movimenti scelti">
           <span className="ob" style={{ fontSize: 22, fontWeight: 700 }}>{idScelti.length} {idScelti.length === 1 ? 'SCELTO' : 'SCELTI'}</span>
           <span className="sg-sotto">
-            {sceltaRiep.tipo === 'misto' ? 'Scegli solo entrate o solo uscite' : `${sceltaRiep.tipo === 'entrata' ? 'entrate' : 'uscite'} · ${sceltaRiep.tipo === 'entrata' ? '+ ' : '− '}${soldi(sceltaRiep.totale)}`}
+            {perStampa ? `${daSegnare.length} da segnare come stampati` : sceltaRiep.tipo === 'misto' ? 'Scegli solo entrate o solo uscite' : `${sceltaRiep.tipo === 'entrata' ? 'entrate' : 'uscite'} · ${sceltaRiep.tipo === 'entrata' ? '+ ' : '− '}${soldi(sceltaRiep.totale)}`}
           </span>
-          {sceltaRiep.tipo !== 'misto' && !collegabili && nonSiCollega && esitiLetti.dato && (
+          {!perStampa && sceltaRiep.tipo !== 'misto' && !collegabili && nonSiCollega && esitiLetti.dato && (
             <span className="sg-sotto" role="note">Non si collega a una persona: {nonSiCollega.charAt(0).toLowerCase()}{nonSiCollega.slice(1)}</span>
           )}
           <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginLeft: 'auto' }}>
-            {sceltaRiep.tipo === 'misto' ? (
+            {conStampa && daSegnare.length > 0 && (
+              <button type="button" className={`sg-btn ${perStampa ? 'sg-btn-pieno' : 'sg-btn-linea'}`} onClick={() => { segna(daSegnare, true, daSegnare.length === 1 ? 'Segnato come stampato' : `${daSegnare.length} movimenti segnati come stampati`); setScelti(new Set()) }}>Segna come stampati</button>
+            )}
+            {perStampa ? null : sceltaRiep.tipo === 'misto' ? (
               <>
                 <button type="button" className="sg-btn sg-btn-linea" onClick={() => setScelti(new Set(sceltiDelTipo('entrata')))}>{soloTipo(sceltiDelTipo('entrata').length, 'entrata')}</button>
                 <button type="button" className="sg-btn sg-btn-linea" onClick={() => setScelti(new Set(sceltiDelTipo('uscita')))}>{soloTipo(sceltiDelTipo('uscita').length, 'uscita')}</button>
@@ -677,6 +704,17 @@ function Movimenti({ d, azioni, casse, voci, chiusure, righe, fai, avvisa, onCam
         I giroconti e gli annullati non contano in entrate e uscite. Un incasso degli iscritti apre la scheda della persona, dove nasce; qui non si cambia. Contanti vanno in Cassa Contanti, tutto il resto in Conto Corrente. I pagamenti Satispay del negozio non entrano qui: arrivano col versamento in banca.
       </span>
     </div>
+  )
+}
+
+/** La spunta «Stampato» sulla riga: si cambia senza aprire il movimento; sotto chi e quando. Un annullato non si stampa. */
+function CasellaStampato({ riga, stampato, onCambia }: { riga: RigaMovimento; stampato: RigaMovimento['stampato']; onCambia: (si: boolean) => void }) {
+  const testi = stampato && testiStampato(stampato)
+  return (
+    <label role="cell" className="sg-stampato" title={riga.annullato ? 'Annullato: non si stampa' : testi ? testi.lungo : 'Da stampare'} onClick={(e) => e.stopPropagation()}>
+      <input type="checkbox" checked={!!stampato} disabled={riga.annullato} onChange={(e) => onCambia(e.target.checked)} aria-label={`Stampato: ${riga.descrizione} del ${dataRicevuta(riga.data)}${testi ? ` (${testi.etichetta})` : ''}`} />
+      {testi && <span className="sg-stampato-chi">{testi.corto}</span>}
+    </label>
   )
 }
 

@@ -4,7 +4,7 @@
 //   node scripts/prova-filtri-movimenti.mjs
 //
 // Controlla `src/lib/filtriMovimenti.ts`: il periodo a mese e anno con le
-// frecce, MOSTRA (Da assegnare | Tutti | Annullati), TIPO (Entrate | Uscite |
+// frecce, MOSTRA (Da assegnare | Da stampare | Tutti | Annullati), TIPO (Entrate | Uscite |
 // Tutti), la riga «N movimenti a …» e quando un movimento appena scritto resta
 // fuori dall'elenco. In fondo, che Contabilita.tsx usi questi filtri e non più
 // casse, persona, «Mostra annullati» e le pillole; la VOCE c'è, in una riga sola.
@@ -135,6 +135,27 @@ console.log('\n8. i totali con MOSTRA Annullati: in elenco ma fuori dai saldi')
   ok('con Tutti solo il valido', tutti.righe?.map((x) => x.riga.id), ['a'])
 }
 
+console.log('\n9. MOSTRA Da stampare: le non stampate, su tutto lo storico')
+{
+  const stampata = riga('st', { stampato: { il: '2026-11-06T09:00:00.000Z' } })
+  const da = riga('da')
+  const annullata = riga('an', { annullato: true })
+  const vecchia = riga('vecchia', { data: '2025-03-01' })
+  const ctx = { ids: new Set(), esiti: {} }
+  const casse = [{ id: 'c1', nome: 'Cassa Contanti', saldoIniziale: 0 }]
+  ok('scegliere Da stampare guarda tutto lo storico', prova(() => m.conMostra(base, 'da_stampare')), { ...base, mostra: 'da_stampare', mese: 0, anno: 0 })
+  ok('filtraMostra: non annullati e non stampati', prova(() => m.filtraMostra([stampata, da, annullata, vecchia], 'da_stampare', ctx).map((x) => x.id)), ['da', 'vecchia'])
+  ok('estrattoMostra: le stesse, anche di anni fa', prova(() => m.estrattoMostra([stampata, da, annullata, vecchia], casse, m.conMostra(base, 'da_stampare'), ctx).righe.map((x) => x.riga.id)), ['da', 'vecchia'])
+  ok('un movimento appena scritto (non stampato) si vede', prova(() => m.nonSiVedra(riga('n', { data: '2026-11-11' }), { ...base, mostra: 'da_stampare' })), false)
+  // La riga appena spuntata sotto «Da stampare» resta in vista finché non si cambia filtro, ma resta stampata: il CSV dice «sì».
+  const restano = { ...ctx, restano: new Set(['st']) }
+  ok('appena spuntata resta in elenco, ancora stampata', prova(() => m.estrattoMostra([stampata, da], casse, m.conMostra(base, 'da_stampare'), restano).righe.map((x) => [x.riga.id, !!x.riga.stampato]).sort()), [['da', false], ['st', true]])
+  ok('…e anche in filtraMostra', prova(() => m.filtraMostra([stampata, da], 'da_stampare', restano).map((x) => x.id)), ['st', 'da'])
+  ok('…ma un annullato no, anche se fra quelle', prova(() => m.filtraMostra([annullata], 'da_stampare', { ...ctx, restano: new Set(['an']) }).length), 0)
+  ok('sotto Tutti «restano» non cambia niente', prova(() => m.filtraMostra([stampata, da, annullata], 'tutti', restano).map((x) => x.id)), ['st', 'da'])
+  ok('…ma non se gli altri filtri lo lasciano fuori (TIPO Entrate)', prova(() => m.nonSiVedra(riga('n', { data: '2026-11-11' }), { ...base, mostra: 'da_stampare', tipo: 'entrata' })), true)
+}
+
 console.log('\n8c. lo storico prima del «dal» della cassa: si vede e si può sistemare, ma non sposta i saldi')
 {
   const casse = [{ id: 'c1', nome: 'Conto Corrente', saldoIniziale: 1000, dal: '2025-01-01' }]
@@ -209,6 +230,9 @@ console.log('\n9. Contabilita.tsx: i filtri nuovi, con la voce, niente casse, pe
   ok('anche «Vedi» dopo l\'importazione della banca', /onVedi=\{[^}]*conMostra\([^)]*'da_assegnare'\)/.test(corpo), true)
   ok('la striscia dei totali viene da striscia()', /striscia\(estratto, f\)/.test(corpo), true)
   ok('dopo la registrazione fuori dai filtri lo dice (`nonSiVedra`)', /nonSiVedra\(/.test(corpo), true)
+  ok('le righe appena spuntate restano grazie al contesto, non togliendo la spunta', [/restano\.has\(r\.id\) \? \{ \.\.\.r, stampato: undefined/.test(corpo), /restano[,\s}]/.test(corpo)], [false, true])
+  ok('il CSV esce dalle righe dell\'elenco con la spunta vera', /csvMovimenti\(trovate, casse\)/.test(corpo), true)
+  ok('se le spunte non si leggono, lo dice', /stampatiLetti\.guaio &&/.test(corpo), true)
   const lib = readFileSync('src/lib/contabilita.ts', 'utf8')
   ok('in contabilita.ts non restano i filtri vecchi', [/export function filtriAccesi/, /export function togliFiltro/, /export function filtriAttivi/, /PERIODO_INIZIALE/].map((r) => r.test(lib)), [false, false, false, false])
 }

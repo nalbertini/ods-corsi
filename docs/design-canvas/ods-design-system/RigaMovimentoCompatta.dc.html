@@ -13,7 +13,7 @@
     body { margin: 0; background: transparent; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   </style>
 </helmet>
-<div style="display: grid; grid-template-columns: 44px 104px minmax(0, 1fr) 150px 170px 120px 120px; gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 8px 18px; background: {{fondo}}; border-bottom: 1px solid #cfe6f4; color: #0d2a3d">
+<div style="display: grid; grid-template-columns: {{colonne}}; gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 8px 18px; background: {{fondo}}; border-bottom: 1px solid #cfe6f4; color: #0d2a3d">
   <span style="width: 20px; height: 20px; border: 2px solid #14709f; border-radius: 4px; background: #ffffff"></span>
   <span style="font-size: 14px; font-variant-numeric: tabular-nums">{{data}}</span>
   <div style="min-width: 0">
@@ -24,9 +24,15 @@
   <span style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cassa}}</span>
   <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: #0b7a33; white-space: nowrap">{{entrata}}</span>
   <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: #0d2a3d; white-space: nowrap">{{uscita}}</span>
+  <sc-if value="{{conStampato}}" hint-placeholder-val="{{ false }}">
+    <label title="{{titoloStampato}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; opacity: {{opacitaStampato}}">
+      <span style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid {{bordoStampato}}; border-radius: 4px; background: {{fondoStampato}}; color: #ffffff; font-size: 16px; font-weight: 700; line-height: 1">{{segnoStampato}}</span>
+      <span style="font-size: 11px; line-height: 1.2; color: #46606f; text-align: center; overflow-wrap: anywhere">{{chiStampato}}</span>
+    </label>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"data":{"editor":"text","default":"23/09/2026"},"nome":{"editor":"text","default":"Barbieri Beatrice"},"voce":{"editor":"text","default":"Quota associativa"},"dettaglio":{"editor":"text","default":"ricevuta 118/2026"},"tipo":{"editor":"text","default":"Incasso iscritto"},"iconaTipo":{"editor":"text","default":"ricevuta"},"cassa":{"editor":"text","default":"Conto Corrente"},"entrata":{"editor":"text","default":"+ 50,00 €"},"uscita":{"editor":"text","default":""},"fondo":{"editor":"text","default":"#ffffff"},"$preview":{"width":1100,"height":60}}'>
+<script type="text/x-dc" data-dc-script data-props='{"data":{"editor":"text","default":"23/09/2026"},"nome":{"editor":"text","default":"Barbieri Beatrice"},"voce":{"editor":"text","default":"Quota associativa"},"dettaglio":{"editor":"text","default":"ricevuta 118/2026"},"tipo":{"editor":"text","default":"Incasso iscritto"},"iconaTipo":{"editor":"text","default":"ricevuta"},"cassa":{"editor":"text","default":"Conto Corrente"},"entrata":{"editor":"text","default":"+ 50,00 €"},"uscita":{"editor":"text","default":""},"fondo":{"editor":"text","default":"#ffffff"},"stampato":{"editor":"text","default":""},"chiStampato":{"editor":"text","default":""},"$preview":{"width":1100,"height":60}}'>
 // COSTRUITO in parte «segreteria in ordine» (../segreteria-ordine/): la riga di MOVIMENTI (`.sg-riga-movimento` di segreteria.css, Contabilita.tsx).
 // Entrato: il badge «Dal gestionale» non c'e' piu' (lo dice gia' il TIPO «Incasso iscritto»); gli stati della riga (Annullato, Collegato, Omonimi,
 // Senza scheda, Da collegare) sono SegnoStato in fila dopo la descrizione (`.sg-stati-riga`, gap 4px 12px); importi 15px 600 tabellari, entrate `verde-testo`.
@@ -39,6 +45,13 @@ class Component extends DCLogic {
       data: p.data ?? '23/09/2026', nome: p.nome ?? 'Barbieri Beatrice', voce: p.voce ?? 'Quota associativa',
       dettaglio: p.dettaglio ?? 'ricevuta 118/2026', tipo: p.tipo ?? 'Incasso iscritto', iconaTipo: p.iconaTipo || 'ricevuta',
       cassa: p.cassa ?? 'Conto Corrente', entrata: p.entrata ?? (p.uscita ? '' : '+ 50,00 €'), uscita: p.uscita ?? '', fondo: p.fondo || '#ffffff',
+      // COSTRUITO (../movimenti-stampato/, `.sg-stampato` di segreteria.css, CasellaStampato in Contabilita.tsx): `stampato` si / no / spento
+      // aggiunge in fondo la colonna STAMPATO (88px, stringendo TIPO, CASSA e importi), lontana dalla casella di scelta; sotto «chi · gg/mm» (`chiStampato`), che va a capo se lungo.
+      colonne: p.stampato ? '44px 104px minmax(0, 1fr) 120px 130px 104px 104px 88px' : '44px 104px minmax(0, 1fr) 150px 170px 120px 120px',
+      conStampato: !!p.stampato, chiStampato: p.chiStampato ?? '',
+      segnoStampato: p.stampato === 'si' ? '✓' : '', fondoStampato: p.stampato === 'si' ? '#14709f' : '#ffffff',
+      bordoStampato: p.stampato === 'spento' ? '#cfe6f4' : '#14709f', opacitaStampato: p.stampato === 'spento' ? '0.4' : '1',
+      titoloStampato: p.stampato === 'spento' ? 'Annullato: non si stampa' : 'Stampato',
     };
   }
 }
