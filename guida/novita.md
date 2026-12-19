@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.264.0 — 19 dicembre 2026
+
+### Novità
+
+- In BILANCIO la proiezione di quanto resta da incassare dai trimestrali e dei costi fissi
+
 ## 0.263.3 — 19 dicembre 2026
 
 ### Risolto
