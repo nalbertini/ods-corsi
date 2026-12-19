@@ -16,6 +16,7 @@ import { testiOrario, type OrarioAperto } from './sitoOrario'
 import { CSS_CHI_SIAMO, chiSiamoNuova, eChiSiamoNuova } from './sitoChiSiamo'
 import { ACCESSO, CONTATTI, ISCRIZIONE, chiama, scrivi } from './sito'
 import { POSTALE, corsiDa, datiStrutturati } from './sitoDati'
+import { ENTE_PREDEFINITO as ENTE } from './ricevute'
 
 /**
  * Il sito pubblico: dalle pagine pubblicate nel pannello SITO ai file statici.
@@ -189,6 +190,7 @@ const CSS_TESTATA = `
 .piede a{display:inline-flex;align-items:center;min-height:48px;min-width:48px}
 .piede-menu a{display:flex}
 .piede .metro{display:block;color:var(--chiara);font-size:15px;line-height:1.4}
+.piede .fiscale{flex-basis:100%;margin:0;color:var(--chiara);font-size:15px;line-height:1.4}
 @media (min-width:901px){
 .testata nav ul{gap:4px}
 .testata nav a:hover{background:none;text-decoration:underline;text-underline-offset:4px}
@@ -1150,7 +1152,8 @@ function piede(c: Contesto): string {
   // Un <div> e non una lista: la prova conta quattro <li> nel piede.
   const federazioni = `<div class="federazioni"><span>Siamo affiliati a</span>${FEDERAZIONI.map((x) => `<a href="${x.href}" target="_blank" rel="noopener noreferrer"><img src="${x.logo}" alt="${x.nome}" width="${x.width}" height="${x.height}" loading="lazy" decoding="async"></a>`).join('')}</div>`
   // Come nel design: il nome, poi tre colonne senza titolo (recapiti, pagine, legge).
-  return `<footer class="piede"><p class="nome">Officine<br>dello Sport</p><ul class="recapiti-piede">${recapiti}</ul>${m.length ? `<nav class="piede-menu" aria-label="Pagine">${m.map((x) => `<a href="${esc(x.href)}"${rel(x.href)}>${esc(x.etichetta)}</a>`).join('')}</nav>` : ''}${f ? `<ul class="piede-legale">${f}</ul>` : ''}${federazioni}</footer>`
+  // In fondo i dati fiscali dell'ASD, quelli delle ricevute: la legge li vuole su ogni pagina del sito.
+  return `<footer class="piede"><p class="nome">Officine<br>dello Sport</p><ul class="recapiti-piede">${recapiti}</ul>${m.length ? `<nav class="piede-menu" aria-label="Pagine">${m.map((x) => `<a href="${esc(x.href)}"${rel(x.href)}>${esc(x.etichetta)}</a>`).join('')}</nav>` : ''}${f ? `<ul class="piede-legale">${f}</ul>` : ''}${federazioni}<p class="fiscale">${esc(ENTE.nome)} · C.F. ${ENTE.codiceFiscale} · P.IVA ${ENTE.partitaIva}</p></footer>`
 }
 
 /** La barra del telefono in fondo alla Home: «Iscriviti» verso il modulo e «Chiama». Il nome accessibile dice anche «una settimana a 10 euro»: è la prova che costa così. */
