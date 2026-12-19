@@ -148,7 +148,7 @@ export function comePuoiPagare(senzaPrezzo: string[], attivo: boolean): { satisp
   if (senzaPrezzo.length)
     return {
       satispay: false,
-      perche: `Niente Satispay per ora: il prezzo di ${elenco(senzaPrezzo)} lo conferma la segreteria`,
+      perche: `Niente Satispay per ora: il contributo di ${elenco(senzaPrezzo)} lo conferma la segreteria`,
     }
   return { satispay: true }
 }
@@ -362,11 +362,11 @@ export const daRestituire = (p: PagamentoSatispay | undefined): string | null =>
  * scelti: li conferma la segreteria. `null` se è semplice.
  */
 export function nonSemplice(corsi: CorsoRef[], listino: Listino, fuoriEta: string[] = []): string | null {
-  if (corsi.length > 1) return 'Niente Satispay per ora: con più corsi il prezzo lo conferma la segreteria'
+  if (corsi.length > 1) return 'Niente Satispay per ora: con più corsi il contributo lo conferma la segreteria'
   // Fuori età la segreteria richiama, e il corso può cambiare: niente soldi da restituire.
   if (fuoriEta.length) return `Niente Satispay per ora: ${fuoriEta.join(', ')} non è della sua età, la segreteria ti richiama`
   const conRighe = corsi.find((c) => (listino.corsi.find((v) => v.corsoId === c.id)?.prezzi.length ?? 0) > 1)
-  return conRighe ? `Niente Satispay per ora: il prezzo di ${conRighe.nome} dipende dai giorni, lo conferma la segreteria` : null
+  return conRighe ? `Niente Satispay per ora: il contributo di ${conRighe.nome} dipende dai giorni, lo conferma la segreteria` : null
 }
 
 /** Per ogni scheda, i centesimi arrivati con Satispay e non ancora in una ricevuta: la quota non è da pagare. */

@@ -118,13 +118,13 @@ console.log('\n2. quando c’è la carta: negli stessi casi di Satispay, con la 
 {
   ok('attivo e col prezzo: Satispay c’è, e con lei la carta', prova(() => s.comePuoiPagare([], true)), { satispay: true })
   ok('senza servizio: nessuna frase', prova(() => s.comePuoiPagare([], false)), { satispay: false, perche: '' })
-  ok('un corso senza prezzo: la frase di oggi, senza parlare di carta', prova(() => s.comePuoiPagare(['Judo 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il prezzo di Judo 3 lo conferma la segreteria' })
+  ok('un corso senza prezzo: la frase di oggi, senza parlare di carta', prova(() => s.comePuoiPagare(['Judo 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il contributo di Judo 3 lo conferma la segreteria' })
   const listino = { quota: 50, saldoEntro: '2026-08-31', offerte: [], corsi: [
     { corso: 'Judo 3', corsoId: 'c1', prezzi: [{ annuale: 400 }] },
     { corso: 'Pesi', corsoId: 'c3', prezzi: [{ etichetta: '1 GIORNO', annuale: 340 }, { etichetta: '2 GIORNI', annuale: 450 }] },
   ] }
-  ok('più corsi: la frase di oggi', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }, { id: 'c3', nome: 'Pesi' }], listino)), 'Niente Satispay per ora: con più corsi il prezzo lo conferma la segreteria')
-  ok('corso a giorni: la frase di oggi', prova(() => s.nonSemplice([{ id: 'c3', nome: 'Pesi' }], listino)), 'Niente Satispay per ora: il prezzo di Pesi dipende dai giorni, lo conferma la segreteria')
+  ok('più corsi: la frase di oggi', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }, { id: 'c3', nome: 'Pesi' }], listino)), 'Niente Satispay per ora: con più corsi il contributo lo conferma la segreteria')
+  ok('corso a giorni: la frase di oggi', prova(() => s.nonSemplice([{ id: 'c3', nome: 'Pesi' }], listino)), 'Niente Satispay per ora: il contributo di Pesi dipende dai giorni, lo conferma la segreteria')
   ok('fuori età: la frase di oggi', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }], listino, ['Judo 3'])), 'Niente Satispay per ora: Judo 3 non è della sua età, la segreteria ti richiama')
   ok('corso senza voce del listino: senza prezzo anche per la carta', prova(() => s.senzaVoceDelCorso([{ id: 'c2', nome: 'Karate' }], listino)), ['Karate'])
 }

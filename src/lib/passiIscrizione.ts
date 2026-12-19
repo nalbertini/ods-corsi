@@ -809,7 +809,7 @@ function contoCorto(lui: { corsi: CorsoRef[]; formula: Formula }, listino: Listi
   if (!listino || !lui.corsi.length) return undefined
   const conto = stimaIscrizione({ chi: '', ...lui }, [], giorno, listino)
   // Un corso senza prezzo nel listino non vale 0: lo dice la riga, e il totale è quello che si sa.
-  const daConfermare = conto.senzaPrezzo.map((nome) => `${nome} prezzo da confermare`)
+  const daConfermare = conto.senzaPrezzo.map((nome) => `${nome} contributo da confermare`)
   // Le righe si accorciano: «Quota associativa» → «Quota», «Annuale Judo adulti» → «Judo adulti annuale».
   const voce = (testo: string) => testo.replace(/^Quota associativa$/, 'Quota').replace(/^(Annuale|Trimestre|Saldo)\s+(.+)$/i, (_, f: string, c: string) => `${c} ${f.toLowerCase()}`)
   return {
@@ -1447,7 +1447,7 @@ export function totaleDellaFamiglia(persone: StatoPassi[], attivo: number, passo
   if (tipiDiPassi(persone[attivo].chi)[passo - 1] !== 'corso') return undefined
   const c = contoDellaFamiglia(persone, corsi, listino, giorno)
   if (!c) return undefined
-  const righe = [...c.persone.map((x) => `${x.chi} ${euroBreve(x.importo)}`), ...c.senzaPrezzo.map((nome) => `${nome} prezzo da confermare`)].join(' + ')
+  const righe = [...c.persone.map((x) => `${x.chi} ${euroBreve(x.importo)}`), ...c.senzaPrezzo.map((nome) => `${nome} contributo da confermare`)].join(' + ')
   return { etichetta: 'TOTALE FAMIGLIA', righe: c.sconto ? `${righe} − sconto famiglia ${euroBreve(c.sconto)}` : righe, totale: euroBreve(c.totale) }
 }
 

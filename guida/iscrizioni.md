@@ -42,7 +42,7 @@ ordine.
 3. **Quanto costa**, in breve: la quota associativa (quella del
    [listino](segreteria/listino.md)), lo sconto famiglia e il costo di più
    corsi, come si paga in una riga (Satispay, bonifico o contanti, nella
-   richiesta) e il tasto **PREZZI E PAGAMENTO**.
+   richiesta) e il tasto **QUOTE E PAGAMENTO**.
 4. **Non sai ancora quale corso? Hai un dubbio?** Un riquadro solo: le
    **prove**, una lezione (3 €) o una settimana (10 €), indirizzo e telefono,
    e i tasti **CHIAMA** e **MAPPA**.
@@ -54,9 +54,9 @@ Se l'informativa tornasse una bozza, il tasto non c'è: al suo posto la pagina
 dice «Per iscriverti chiamaci o passa in palestra». Il modulo Google non c'è
 più.
 
-### Prezzi e pagamento
+### Quote e pagamento
 
-**PREZZI E PAGAMENTO** apre una pagina a parte, con un indirizzo suo
+**QUOTE E PAGAMENTO** apre una pagina a parte, con un indirizzo suo
 (<https://app.officinedellosport.it/iscrizioni/#prezzi>): l'indietro del
 telefono riporta alla pagina, e il link si può mandare a chi chiede solo i
 prezzi. In cima c'è **‹ TORNA ALLE ISCRIZIONI**, poi:
@@ -100,7 +100,7 @@ Chi si iscrive risponde alle domande dal telefono:
   scegliere lo stesso, e un avviso giallo dice
   quali sono e che la segreteria richiama. Un corso che il listino non ha
   ancora (senza prezzo) si sceglie lo stesso, e sotto il nome c'è scritto
-  «prezzo da confermare».
+  «contributo da confermare».
   Sotto c'è **QUANTO COSTA**: la stima dal listino (la quota associativa, i
   corsi scelti, il totale), l'IBAN, la causale col nome e i tasti **COPIA
   IBAN**, **COPIA CAUSALE** e **PAGA CON SATISPAY**. Un corso senza prezzo è
@@ -427,7 +427,7 @@ telefono è facoltativo e non lo dice.
 ## Cosa dire a chi chiede
 
 - «Ti mando il link: c'è cosa preparare e il tasto per la richiesta. I prezzi
-  sono in PREZZI E PAGAMENTO.» Per chi chiede solo i prezzi c'è il link
+  sono in QUOTE E PAGAMENTO.» Per chi chiede solo i prezzi c'è il link
   `iscrizioni/#prezzi`.
 - «Quando hai mandato la richiesta la guardiamo noi e ti iscriviamo ai corsi
   che hai scelto.»

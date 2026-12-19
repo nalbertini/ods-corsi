@@ -343,7 +343,7 @@ function corsoDaPagareProva(personaId: string, corsoId: string, formula: string 
   const l = listinoDa(listinoProva()) ?? LISTINO_PREDEFINITO
   const corso = a.corsi.find((c) => c.id === corsoId)
   const v = voceDelCorso(l.corsi, { id: corsoId, nome: corso?.nome ?? '' })
-  if (v && v.prezzi.length > 1) throw new Error('Per questo corso il prezzo lo fa la segreteria: chiedi lì o paga in palestra')
+  if (v && v.prezzi.length > 1) throw new Error('Per questo corso il contributo lo fa la segreteria: chiedi lì o paga in palestra')
   const importo = v ? prezzoDelCorso(v.prezzi[0], formula, oggi, l.saldoEntro) : null
   if (importo === null || importo <= 0 || l.senzaPrezzoVaBene?.includes(corsoId)) throw new Error('Il corso non è nel listino: chiedi alla segreteria')
   // Una voce del corso pagata, o in parte, non finita (anche se parte domani o non ha date), coi nomi del listino come `statoCorsi`.

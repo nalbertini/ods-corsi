@@ -324,7 +324,7 @@ export function creaRichiesteProva(): DatiRichieste {
         const { listino } = await caricaListino()
         const corsi = r.corsi.map((id) => archivio.dati.corsi.find((c) => c.id === id) ?? { id, nome: id })
         const s = stimaIscrizione({ chi: `${r.cognome} ${r.nome}`, corsi, formula: r.formula }, [], chiaveGiorno(new Date()), listino)
-        if (s.senzaPrezzo.length || senzaVoceDelCorso(corsi, listino).length || nonSemplice(corsi, listino)) throw new Error('Un corso non ha ancora il prezzo: paga col bonifico')
+        if (s.senzaPrezzo.length || senzaVoceDelCorso(corsi, listino).length || nonSemplice(corsi, listino)) throw new Error('Un corso non ha ancora il contributo: paga col bonifico')
         const ora = new Date().toISOString()
         salvaSatispay([...tutti, { id: `sp-${Date.now().toString(36)}`, richiestaId, chi: `${r.cognome} ${r.nome}`, importo: s.totale, stato: 'pagato', creatoIl: ora, pagatoIl: ora }])
       }
@@ -375,7 +375,7 @@ export function creaRichiesteProva(): DatiRichieste {
       if (vivo) return { stato: 'attesa', id: vivo.id, importo: vivo.importo, ...apri(vivo.id) }
       const corsi = [{ id: corso.id, nome: corso.nome }]
       const s = stimaIscrizione({ chi: `${cognome} ${nome}`, corsi, formula: x.formula }, [], chiaveGiorno(new Date()), listino)
-      if (s.senzaPrezzo.length || senzaVoceDelCorso(corsi, listino).length || nonSemplice(corsi, listino)) throw new Error('Un corso non ha ancora il prezzo: paga col bonifico')
+      if (s.senzaPrezzo.length || senzaVoceDelCorso(corsi, listino).length || nonSemplice(corsi, listino)) throw new Error('Un corso non ha ancora il contributo: paga col bonifico')
       const id = `${metodo === 'carta' ? 'cp' : 'sp'}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
       salvaSatispay([
         ...tutti,

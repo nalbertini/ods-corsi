@@ -83,8 +83,8 @@ export function costiBreve(quota: number, satispay: boolean) {
       { testo: 'Sconto famiglia, sull’annuale che costa meno', cifra: `−${Math.round(SCONTO_FAMIGLIA * 100)}%` },
       { testo: 'Più corsi nella struttura, in tutto', cifra: `${PIU_CORSI} €` },
     ],
-    testo: `I prezzi di ogni corso e come si paga: ${satispay ? 'Satispay, bonifico o contanti' : 'bonifico o contanti'}, nella richiesta.`,
-    tasto: 'PREZZI E PAGAMENTO',
+    testo: `I contributi di frequenza di ogni corso e come si paga: ${satispay ? 'Satispay, bonifico o contanti' : 'bonifico o contanti'}, nella richiesta.`,
+    tasto: 'QUOTE E PAGAMENTO',
   }
 }
 

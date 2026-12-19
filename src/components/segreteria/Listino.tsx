@@ -104,7 +104,7 @@ function daBozza(b: Bozza, corsi: ReadonlyArray<CorsoRef>): DatiListino | string
       const x: Prezzi = {}
       for (const k of ['saldo', 'annuale', 'trimestre'] as const) {
         const n = inEuro(p[k])
-        if (n === null) return `Un prezzo di «${nome}» non si capisce: «${p[k]}»`
+        if (n === null) return `Un contributo di «${nome}» non si capisce: «${p[k]}»`
         if (n !== undefined) x[k] = n
       }
       if (p.etichetta.trim()) x.etichetta = p.etichetta.trim().toUpperCase()
@@ -237,7 +237,7 @@ export function Listino({ d }: { d: DatiSegreteria }) {
             <span className="ob sg-riquadro-titolo">LA STAGIONE</span>
             <span className="sg-sotto">
               {letto.dato.cambiato
-                ? 'Il listino è quello cambiato qui. La pagina di iscrizione non offre più il PDF del foglio, che direbbe prezzi vecchi.'
+                ? 'Il listino è quello cambiato qui. La pagina di iscrizione non offre più il PDF del foglio, che direbbe contributi vecchi.'
                 : 'Il listino è quello del foglio originale, finché non si cambia qualcosa.'}
             </span>
             <div className="sg-due">
@@ -262,7 +262,7 @@ export function Listino({ d }: { d: DatiSegreteria }) {
           <section aria-label="I corsi" className="sg-riquadro">
             <span className="ob sg-riquadro-titolo">I CORSI · {b.corsi.length}</span>
             <span className="sg-sotto">
-              In quest’ordine sulla pagina di iscrizione. Ogni voce è di un corso di CORSI, uno solo: se il corso cambia nome, il prezzo lo segue.
+              In quest’ordine sulla pagina di iscrizione. Ogni voce è di un corso di CORSI, uno solo: se il corso cambia nome, il contributo lo segue.
             </span>
             {typeof voci === 'object' && voci && <Segnalazioni l={voci} vaBene={b.senzaPrezzoVaBene} corsi={corsiDi} onCambia={(senzaPrezzoVaBene) => cambia({ senzaPrezzoVaBene })} />}
             {b.corsi.map((c, i) =>
@@ -285,7 +285,7 @@ export function Listino({ d }: { d: DatiSegreteria }) {
                   <span className="stack grow" style={{ minWidth: 0 }}>
                     <span style={{ fontSize: 15, fontWeight: 700 }}>{(c.corsoId && corsiDi.find((x) => x.id === c.corsoId)?.nome) || c.corso || 'Senza nome'}</span>
                     {!c.corsoId && senza.senzaCorso.includes(c.corso) && <span style={{ fontSize: 14, color: 'var(--rosso-testo)' }}>Senza corso: scegli il corso da «Cambia»</span>}
-                    <span style={{ fontSize: 12, color: 'var(--dim)' }}>{riassunto(c) || 'Nessun prezzo'}</span>
+                    <span style={{ fontSize: 12, color: 'var(--dim)' }}>{riassunto(c) || 'Nessun contributo'}</span>
                   </span>
                   <button type="button" className="num sg-chip" onClick={() => setAperto(c.chiave)}>
                     Cambia
@@ -309,7 +309,7 @@ export function Listino({ d }: { d: DatiSegreteria }) {
 
           <section aria-label="Le offerte" className="sg-riquadro">
             <span className="ob sg-riquadro-titolo">LE OFFERTE</span>
-            <span className="sg-sotto">Sotto i corsi, nella pagina di iscrizione. Le ricevute calcolano da sé solo lo sconto famiglia (20%); le altre si scrivono a mano nel prezzo.</span>
+            <span className="sg-sotto">Sotto i corsi, nella pagina di iscrizione. Le ricevute calcolano da sé solo lo sconto famiglia (20%); le altre si scrivono a mano nel contributo.</span>
             {b.offerte.map((o) => (
               <div key={o.chiave} className="stack" style={{ gap: 8, paddingBottom: 12, borderBottom: '2px solid var(--line-soft)' }}>
                 <div className="row" style={{ gap: 8 }}>
@@ -389,8 +389,8 @@ function Segnalazioni({ l, vaBene, corsi, onCambia }: { l: DatiListino; vaBene: 
             {c.nome}: {c.frase}
           </span>
           {/* Va a capo il nome, non il link: sul telefono i link restano in colonna. */}
-          <button type="button" className="sg-link" style={{ whiteSpace: 'nowrap' }} aria-label={`Va bene senza prezzo: ${c.nome}`} onClick={() => onCambia([...vaBene, c.id])}>
-            Va bene senza prezzo
+          <button type="button" className="sg-link" style={{ whiteSpace: 'nowrap' }} aria-label={`Va bene senza contributo: ${c.nome}`} onClick={() => onCambia([...vaBene, c.id])}>
+            Va bene senza contributo
           </button>
         </span>
       ))}
@@ -402,7 +402,7 @@ function Segnalazioni({ l, vaBene, corsi, onCambia }: { l: DatiListino; vaBene: 
       {scelti.map((c) => (
         <span key={c.id} className="row" style={{ gap: 8, fontSize: 14, color: 'var(--sec)', minHeight: 44, alignItems: 'center' }}>
           <span className="grow">
-            {c.nome}: {spenti.find((x) => x.id === c.id)?.frase ?? 'senza prezzo'}, va bene così
+            {c.nome}: {spenti.find((x) => x.id === c.id)?.frase ?? 'senza contributo'}, va bene così
           </span>
           <button type="button" className="sg-link" style={{ whiteSpace: 'nowrap' }} aria-label={`Rimetti il rosso: ${c.nome}`} onClick={() => onCambia(vaBene.filter((i) => i !== c.id))}>
             Rimetti il rosso
@@ -492,7 +492,7 @@ function SchedaCorso({
         </Campo>
       </div>
 
-      <span className="sg-etichetta">PREZZI · €</span>
+      <span className="sg-etichetta">CONTRIBUTI DI FREQUENZA · €</span>
       {c.prezzi.map((p, i) => (
         <div key={i} className="sg-listino-prezzi" data-etichette={piuRighe}>
           {piuRighe && (
@@ -512,10 +512,10 @@ function SchedaCorso({
           )}
         </div>
       ))}
-      <span className="sg-sotto">Un prezzo vuoto non c’è: la pagina scrive un trattino, e le ricevute non lo propongono.</span>
+      <span className="sg-sotto">Un contributo vuoto non c’è: la pagina scrive un trattino, e le ricevute non lo propongono.</span>
       {c.prezzi.length < LIMITI.prezzi && (
         <button type="button" className="sg-link" style={{ alignSelf: 'flex-start' }} onClick={() => onCambia({ prezzi: [...c.prezzi, { ...PREZZI_VUOTI }] })}>
-          + Un’altra riga di prezzi (1 giorno, 2 giorni…)
+          + Un’altra riga di contributi (1 giorno, 2 giorni…)
         </button>
       )}
 

@@ -161,7 +161,7 @@ export async function ricevutaPdf(r: Ricevuta, carta?: Uint8Array): Promise<Uint
     p.drawRectangle({ x, y: y(240 + sotto), width: COPIA, height: 14, color: nero })
     testo(p, 'Addebito', x + 4, 236 + sotto, { corpo: 7.5, f: grassetto, colore: bianco })
     testo(p, 'Q', q, 236 + sotto, { corpo: 7.5, f: grassetto, colore: bianco })
-    testo(p, 'Prezzo', pr, 236 + sotto, { corpo: 7.5, f: grassetto, colore: bianco, destra: true })
+    testo(p, 'Importo', pr, 236 + sotto, { corpo: 7.5, f: grassetto, colore: bianco, destra: true })
 
     // Le voci, ognuna col suo riepilogo dei pagamenti.
     let t = VOCI.da + sotto

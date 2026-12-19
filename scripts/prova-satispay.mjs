@@ -95,9 +95,9 @@ console.log('\n2. quando il modulo offre Satispay')
   ok('attivo e tutti i corsi col prezzo: sì', prova(() => s.comePuoiPagare([], true)), { satispay: true })
   ok('non attivo: no, e non dice niente', prova(() => s.comePuoiPagare([], false)), { satispay: false, perche: '' })
   ok('non attivo vince anche su un corso senza prezzo', prova(() => s.comePuoiPagare(['Judo 3'], false)), { satispay: false, perche: '' })
-  ok('un corso senza prezzo: lo dice', prova(() => s.comePuoiPagare(['Judo 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il prezzo di Judo 3 lo conferma la segreteria' })
-  ok('due corsi senza prezzo: con la «e»', prova(() => s.comePuoiPagare(['Judo 3', 'Lotta 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il prezzo di Judo 3 e Lotta 3 lo conferma la segreteria' })
-  ok('tre: virgola e «e»', prova(() => s.comePuoiPagare(['Judo 3', 'Lotta 3', 'Zumba'], true)), { satispay: false, perche: 'Niente Satispay per ora: il prezzo di Judo 3, Lotta 3 e Zumba lo conferma la segreteria' })
+  ok('un corso senza prezzo: lo dice', prova(() => s.comePuoiPagare(['Judo 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il contributo di Judo 3 lo conferma la segreteria' })
+  ok('due corsi senza prezzo: con la «e»', prova(() => s.comePuoiPagare(['Judo 3', 'Lotta 3'], true)), { satispay: false, perche: 'Niente Satispay per ora: il contributo di Judo 3 e Lotta 3 lo conferma la segreteria' })
+  ok('tre: virgola e «e»', prova(() => s.comePuoiPagare(['Judo 3', 'Lotta 3', 'Zumba'], true)), { satispay: false, perche: 'Niente Satispay per ora: il contributo di Judo 3, Lotta 3 e Zumba lo conferma la segreteria' })
 }
 
 console.log('\n2c. il prezzo che vale per Satispay: solo una voce del listino agganciata al corso')
@@ -111,9 +111,9 @@ console.log('\n2c. il prezzo che vale per Satispay: solo una voce del listino ag
   // Solo i casi semplici: un corso, una riga di prezzo. Il resto (offerte, giorni) lo conferma la segreteria.
   const conRighe = { ...listino, corsi: [...listino.corsi, { corso: 'Pesi', corsoId: 'c3', prezzi: [{ etichetta: '1 GIORNO', annuale: 340 }, { etichetta: '2 GIORNI', annuale: 450 }] }] }
   ok('un corso a riga sola: semplice', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }], conRighe)), null)
-  ok('due corsi: no, valgono le offerte', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }, { id: 'c3', nome: 'Pesi' }], conRighe)), 'Niente Satispay per ora: con più corsi il prezzo lo conferma la segreteria')
+  ok('due corsi: no, valgono le offerte', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }, { id: 'c3', nome: 'Pesi' }], conRighe)), 'Niente Satispay per ora: con più corsi il contributo lo conferma la segreteria')
   ok('un corso fuori età: no, la segreteria richiama e magari lo cambia', prova(() => s.nonSemplice([{ id: 'c1', nome: 'Judo 3' }], conRighe, ['Judo 3'])), 'Niente Satispay per ora: Judo 3 non è della sua età, la segreteria ti richiama')
-  ok('un corso con più righe: no, dipende dai giorni', prova(() => s.nonSemplice([{ id: 'c3', nome: 'Pesi' }], conRighe)), 'Niente Satispay per ora: il prezzo di Pesi dipende dai giorni, lo conferma la segreteria')
+  ok('un corso con più righe: no, dipende dai giorni', prova(() => s.nonSemplice([{ id: 'c3', nome: 'Pesi' }], conRighe)), 'Niente Satispay per ora: il contributo di Pesi dipende dai giorni, lo conferma la segreteria')
 }
 
 console.log('\n2b. come si paga dal modulo, e quali file si chiedono')

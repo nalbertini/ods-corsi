@@ -95,14 +95,14 @@ function voceDaImporto(riga: RigaMovimento, voci: VoceContabile[], listino?: Lis
   const centesimi = (x: number) => Math.round(x * 100)
   if (centesimi(listino?.quota ?? QUOTA_ASSOCIATIVA) === riga.importo) return voceDi(VOCE_QUOTA, `${inEuro(riga.importo / 100)} è la quota associativa`)
   const prezziDa = (importo: number) => (listino?.corsi ?? []).flatMap((c) => c.prezzi.flatMap((p) => PREZZI.flatMap((campo) => (p[campo] !== undefined && centesimi(p[campo]) === importo ? [`${c.corso}${p.etichetta ? ` ${p.etichetta}` : ''}, ${campo}`] : []))))
-  const altriDi = (t: string[]) => (t.length === 1 ? '' : t.length === 2 ? ' e di un altro prezzo' : ` e di altri ${t.length - 1} prezzi`)
+  const altriDi = (t: string[]) => (t.length === 1 ? '' : t.length === 2 ? ' e di un altro contributo' : ` e di altri ${t.length - 1} contributi`)
   const trovati = prezziDa(riga.importo)
-  if (trovati.length) return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} è il prezzo di ${trovati[0]}${altriDi(trovati)}`)
+  if (trovati.length) return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} è il contributo di ${trovati[0]}${altriDi(trovati)}`)
   // Al primo pagamento si versa spesso la quota insieme al corso.
   const quota = listino?.quota ?? QUOTA_ASSOCIATIVA
   const conQuota = prezziDa(riga.importo - centesimi(quota))
-  if (conQuota.length) return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} è la quota associativa (${inEuro(quota)}) più il prezzo di ${conQuota[0]}${altriDi(conQuota)}`)
-  return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} non è un prezzo del listino: controlla che la voce sia giusta`, true)
+  if (conQuota.length) return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} è la quota associativa (${inEuro(quota)}) più il contributo di ${conQuota[0]}${altriDi(conQuota)}`)
+  return voceDi(VOCE_CORSI, `${inEuro(riga.importo / 100)} non è un contributo del listino: controlla che la voce sia giusta`, true)
 }
 
 /** La parola con cui cercare le schede per questo movimento; `null` se il blocco non deve cercare niente (non è un'entrata da classificare, o ha già la persona). */

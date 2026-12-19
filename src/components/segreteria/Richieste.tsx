@@ -515,7 +515,7 @@ function Scheda({
               Confronta con la ricevuta: {euroBreve(atteso.totale)}
               {insieme.length > 1 && ` per le ${insieme.length} richieste mandate insieme`}, a {PAGAMENTO.intestatario}, IBAN {PAGAMENTO.iban}
               {atteso.causale && `, causale «${atteso.causale}»`}.
-              {atteso.senzaPrezzo.length > 0 && ` Senza prezzo nel listino: ${atteso.senzaPrezzo.join(', ')}: la cifra non è completa.`}
+              {atteso.senzaPrezzo.length > 0 && ` Senza contributo nel listino: ${atteso.senzaPrezzo.join(', ')}: la cifra non è completa.`}
               {' '}{RICEVUTA_NON_PAGA}
             </span>
           )}

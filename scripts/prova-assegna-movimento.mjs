@@ -260,7 +260,7 @@ console.log('\n3c. Lo schermo e il database dicono la stessa cosa sulla quota (d
 {
   // Quel che il dialogo dice che manca alla quota non passa mai il tetto del database: se no propone, e lascia
   // confermare, un importo che `assegna_movimento` rifiuta. Il tetto è il prezzo del listino di adesso; la ricevuta può
-  // essere stata fatta a un altro prezzo.
+  // essere stata fatta a un altro contributo.
   const oggi = '2026-10-20'
   const listino = { quota: 50, saldoEntro: '2026-08-31', offerte: [], corsi: [], senzaPrezzoVaBene: [] }
   const persona = (mancano) => ({ id: 'mario', attiva: true, certificato: { scade: '2027-09-01', conFile: false }, documento: true, pagamento: { stato: 'da_pagare' }, natoIl: '2000-01-01', iscrizioni: [], quote: [{ anno: 2026, numero: 7, dal: '2026-09-01', al: '2027-07-31', mancano }] })

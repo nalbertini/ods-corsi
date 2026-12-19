@@ -502,26 +502,26 @@ vedere che ha pagato basta la scheda della persona: la quota dice quanto manca.
   pagamento: la ricevuta si fa per quel che è già successo.
 - **VOCI** — quello che si paga. Si parte già con la **quota associativa**
   (se in questa stagione non è ancora pagata) e l'**annuale** dei corsi che
-  fa, coi prezzi del [listino](listino.md). Ogni voce ha la quantità, il prezzo, da
+  fa, coi contributi del [listino](listino.md). Ogni voce ha la quantità, l’**IMPORTO**, da
   quando a quando vale e quanto si è **PAGATO ORA**: di solito tutto, ma chi
   paga una parte scrive la parte. **Togli** toglie una voce; «Aggiungi una
   voce…» ne aggiunge un'altra. In cima ci sono quelle che servono a lui: la
-  quota, una voce scritta a mano e tutti i prezzi dei suoi corsi (annuale,
+  quota, una voce scritta a mano e tutti i contributi dei suoi corsi (annuale,
   trimestre e, per le ricevute con la data entro quella del saldo, annuale a
   saldo). Sotto, in **Il resto del listino…**, quelli degli altri corsi.
 - **Sconto famiglia** — se la persona è in un [nucleo
   familiare](#il-nucleo-familiare), la ricevuta lo mette da sé: il 20%
   sull'annuale che costa meno fra quelli di questa ricevuta e quelli già
-  pagati dal nucleo nella stessa stagione dei corsi (a pari prezzo, su questa
+  pagati dal nucleo nella stessa stagione dei corsi (a pari importo, su questa
   ricevuta). È fra persone diverse: chi ha più annuali conta come uno solo,
-  al massimo 660 € (l'offerta più corsi, che si scrive nel prezzo della voce),
-  e fra i suoi corsi lo sconto non va. Il prezzo della voce
+  al massimo 660 € (l'offerta più corsi, che si scrive nell’importo della voce),
+  e fra i suoi corsi lo sconto non va. L’importo della voce
   scende, e la descrizione dice su quanto: «Annuale Judo 2 · sconto famiglia
   20% su 480,00 €». Sotto le voci si legge su quale voce è andato, con
   **Togli lo sconto** (e poi **Metti lo sconto** per rimetterlo). Non lo mette
   se l'ha già avuto un altro del nucleo, o se l'annuale che costa meno è uno
-  già pagato: lo dice, e quello si sistema a parte. Cambiato a mano il
-  prezzo della voce scontata, lo sconto è quello scritto.
+  già pagato: lo dice, e quello si sistema a parte. Cambiato a mano
+  l’importo della voce scontata, lo sconto è quello scritto.
 - **DATI DEL SOCIO** — nome, indirizzo, codice fiscale, data di nascita e, per
   un minore, il genitore. Vengono dall'ultima ricevuta e, dove lì sono vuoti,
   dai **DATI ANAGRAFICI** della scheda. Chiusi, dicono in una riga a chi va la
@@ -658,7 +658,7 @@ banco, senza il modulo, si registra come sempre.
 
 **FANNE LA RICEVUTA**, su ogni pagamento SENZA RICEVUTA, apre **FAI LA
 RICEVUTA** già compilata con quel pagamento: una voce sola, con la data e il
-modo del pagamento. Voci e prezzi si cambiano (per un acconto, il prezzo pieno
+modo del pagamento. Voci e importi si cambiano (per un acconto, l’importo pieno
 e il pagato più basso), ma quei soldi entrano tali e quali: se cambi data,
 modo o importo del pagamento, l'app lo dice prima («Il pagamento a mano di …
 va nella ricevuta così com'è»). Altri soldi pagati adesso vanno in un'altra
