@@ -1,0 +1,12 @@
+{
+ "pages": [{"id": "page-1", "name": "Proiezione incassi e costi fissi · proposta"}],
+ "artboards": [
+  {"file": "Main.dc.html", "title": "BILANCIO · tasto «Proiezione»", "x": 0, "y": 300, "page": "page-1"},
+  {"file": "Proiezione.dc.html", "title": "Proiezione · incassi trimestrali e costi fissi", "x": 1520, "y": 300, "page": "page-1"},
+  {"file": "ProiezioneSenzaVoci.dc.html", "title": "Proiezione · nessuna voce fissa", "x": 3040, "y": 300, "page": "page-1"},
+  {"file": "VociFisse.dc.html", "title": "VOCI · casella «Costo fisso»", "x": 4560, "y": 300, "page": "page-1"}
+ ],
+ "annotations": [
+  {"id": "titolo", "kind": "title1", "x": 0, "y": 0, "maxW": 2400, "text": "Proiezione: quanto manca dai trimestrali e quanto costano affitto, utenze e compensi nei prossimi mesi"}
+ ]
+}

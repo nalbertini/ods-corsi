@@ -805,6 +805,10 @@ select file, cosa, case when c then 'ok' else 'DA LANCIARE' end as stato from (v
     and not has_table_privilege('authenticated', 'public.movimenti_stampati', 'insert, update, delete')),
   -- Rifà `importa_tessere` di 61: rilanciando 61 dopo, il controllo torna «manca».
   ('170-tessere-rasd-sostituisce.sql', 'l''import del RASD sostituisce la tessera scritta a mano',
-    exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'importa_tessere' and prosrc like '%on conflict (persona_id, ente, tipo, dal) do update%'))
+    exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'importa_tessere' and prosrc like '%on conflict (persona_id, ente, tipo, dal) do update%')),
+  ('171-voci-fisse.sql', 'il segno «costo fisso» sulle voci di uscita, per la proiezione in BILANCIO',
+    exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'voci_contabili' and column_name = 'fissa')
+    and exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'imposta_voce_fissa')
+    and not has_function_privilege('anon', 'public.imposta_voce_fissa(uuid, boolean)', 'execute'))
 ) as x(file, cosa, c)
 order by file, cosa;

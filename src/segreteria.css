@@ -1283,6 +1283,11 @@ button.sito-immagine[aria-pressed='true'] { border-color: var(--text); box-shado
   .sg-riga-bilancio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; }
   .sg-riga-bilancio > :first-child { grid-column: 1 / -1; }
 }
+/* PROIEZIONE: 3 colonne a tutte le misure (lo schema a 4 del bilancio lasciava un buco e sotto 780px mandava a capo). Dopo il media query, così vince. */
+.sg-riga-proiezione, .sg-riga-proiezione.sg-riga-bilancio { display: grid; grid-template-columns: minmax(0, 1fr) 130px 110px; gap: 10px; align-items: center; padding: 8px 14px; }
+.sg-riga-proiezione > :first-child { grid-column: auto; }
+.sg-lista-testa.sg-riga-proiezione { padding: 0 14px 6px; background: none; }
+
 
 /* COMPENSI: il conto «Per corso» nel dialogo del tecnico; le righe delle extra, nel dialogo e nella scheda. */
 .sg-compenso-corso { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 14px; align-items: center; }

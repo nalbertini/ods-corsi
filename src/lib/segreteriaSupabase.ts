@@ -233,6 +233,7 @@ const nome = (p: { nome: string; cognome: string } | null | undefined) => (p ? `
 
 /** Le tabelle che arrivano dopo lo schema, col file che le crea. */
 const MANCA_CONTABILITA = 'Il database non è ancora aggiornato per la contabilità: va lanciato 59-contabilita.sql'
+const MANCA_VOCI_FISSE = 'Il database non è ancora aggiornato per i costi fissi: va lanciato 171-voci-fisse.sql'
 const MANCA_CHIUSURA = 'Il database non è ancora aggiornato per la chiusura della cassa: va lanciato 60-chiusura-cassa.sql'
 const MANCA_CAMBIA_VOCE = 'Il database non è ancora aggiornato per cambiare la voce dei movimenti: va lanciato 67-cambia-voce.sql'
 const MANCA_QUOTE_PERSONA = 'Il database non è ancora aggiornato per scrivere la persona di una quota o di un corso: va lanciato 98-quote-persona.sql'
@@ -494,6 +495,7 @@ function guaio(e: { message?: string; code?: string } | null): Error {
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /cerca_pagatori|nomi_persone/.test(e.message ?? '')) return new Error(MANCA_AMMINISTRAZIONE)
   // Le funzioni della contabilità arrivano con 59-contabilita.sql.
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /salva_voce|rinomina_voce|imposta_voce_attiva|imposta_saldo_cassa|registra_movimento|registra_giroconto|annulla_movimento|correggi_testo_movimento/.test(e.message ?? '')) return new Error(MANCA_CONTABILITA)
+  if ((e?.code === 'PGRST202' || e?.code === '42883') && /imposta_voce_fissa/.test(e.message ?? '')) return new Error(MANCA_VOCI_FISSE)
   // Le funzioni della chiusura di cassa arrivano con 60-chiusura-cassa.sql.
   if ((e?.code === 'PGRST202' || e?.code === '42883') && /chiudi_cassa|annulla_chiusura_cassa/.test(e.message ?? '')) return new Error(MANCA_CHIUSURA)
   // La persona nel cambio di voce arriva con 98-quote-persona.sql: prima la funzione ha due argomenti e non la trova.
@@ -1939,8 +1941,9 @@ export function creaSegreteriaSupabase(db: SupabaseClient): DatiSegreteria {
     // Le righe arrivano senza tipo dall'API: la forma è quella di 59-contabilita.sql. Per nome, così le casse e le voci
     // escono nello stesso ordine su ogni database (gli id sono a caso) e il giroconto parte sempre da Cassa Contanti.
     async voci() {
-      const righe = ok(await tutteLeRighe((prima, ultima) => db.from('voci_contabili').select('*').order('nome').order('id').range(prima, ultima))) as Array<{ id: string; nome: string; tipo: 'entrata' | 'uscita'; di_sistema: boolean; attiva: boolean }>
-      return righe.map((r) => ({ id: r.id, nome: r.nome, tipo: r.tipo, diSistema: r.di_sistema, attiva: r.attiva }))
+      const righe = ok(await tutteLeRighe((prima, ultima) => db.from('voci_contabili').select('*').order('nome').order('id').range(prima, ultima))) as Array<{ id: string; nome: string; tipo: 'entrata' | 'uscita'; di_sistema: boolean; attiva: boolean; fissa?: boolean }>
+      // `fissa` c'è da 171-voci-fisse.sql: prima manca, e nessuna voce è un costo fisso.
+      return righe.map((r) => ({ id: r.id, nome: r.nome, tipo: r.tipo, diSistema: r.di_sistema, attiva: r.attiva, ...(r.fissa ? { fissa: true } : {}) }))
     },
 
     async casse() {
@@ -1984,6 +1987,10 @@ export function creaSegreteriaSupabase(db: SupabaseClient): DatiSegreteria {
 
     async attivaVoce(id, attiva) {
       ok(await db.rpc('imposta_voce_attiva', { id, attiva }))
+    },
+
+    async fissaVoce(id, fissa) {
+      ok(await db.rpc('imposta_voce_fissa', { id, fissa }))
     },
 
     async salvaSaldoCassa(id, saldo, dal) {

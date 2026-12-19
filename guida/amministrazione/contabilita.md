@@ -541,6 +541,27 @@ il bilancio dell'anno in cui era cambia (l'incasso non c'è mai stato): per ques
 porta la data di calcolo. Una rettifica in un periodo chiuso va nell'anno in cui la
 scrivi, non nell'anno vecchio.
 
+### Proiezione
+
+Chi ha sia la segreteria sia l'amministrazione vede accanto agli anni il tasto
+**Proiezione**: una stima di cosa entra e cosa esce nei prossimi mesi, non il
+bilancio. Si legge e basta, e non scrive niente.
+
+- **Da incassare dai trimestrali**: la riga **Già scaduti** (trimestri finiti e
+  non pagati del tutto), poi mese per mese fino al 30 giugno quanto manca dai
+  trimestri pagati in parte e dai rinnovi di chi paga il trimestre, con quante
+  persone. I mesi sono una **stima**: conta che chi ha pagato un trimestre
+  rinnovi. Nel riquadro giallo **Fuori dal totale** chi non ha mai pagato e chi
+  è in un corso senza il prezzo del trimestre nel listino.
+- **Costi fissi**: le uscite delle voci segnate **Costo fisso** in VOCI, fino al
+  31 agosto. Ogni mese vale lo stesso mese dell'anno prima, voce per voce
+  (per le bollette a due mesi e le paghe d'estate). Una voce senza movimenti
+  l'anno prima ha «—» e non entra nel totale. Se nessuna voce è segnata, il
+  tasto **Vai a VOCI** porta a sceglierle.
+
+I due blocchi restano separati: non c'è un saldo, perché mancano annuali, quote
+e le altre entrate.
+
 ## Voci
 
 Le voci sono quelle che crei: ogni voce è **solo di entrata o solo di uscita**, con un
@@ -549,6 +570,10 @@ nome diverso dalle altre dello stesso tipo. Una voce usata non si cancella: si
 quando serve. Le due voci **Sistema** («Quota associativa» e «Corsi e altri
 pagamenti») servono agli incassi degli iscritti e non si cambiano. Non c'è una voce
 «Varie»: se la crei, non farci finire spese diverse, o non si capisce più dove vanno i soldi.
+
+La casella **Costo fisso**, sulle voci di uscita, dice quali contano nei costi
+fissi della **Proiezione** in BILANCIO: affitto, utenze e paghe, non le spese
+che vanno e vengono come le gare.
 
 ## Casse
 

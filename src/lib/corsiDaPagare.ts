@@ -101,6 +101,15 @@ export const conAnnuale = (listino: Listino, c: CorsoRef) => !!voceDelCorso(list
 
 const piuLontana = <T extends { al?: string }>(voci: T[]) => [...voci].sort((a, b) => (b.al ?? '9999').localeCompare(a.al ?? '9999'))[0]
 
+/** Le voci di ricevuta che pagano il corso, con la loro formula: un annuale «più corsi» vale per ogni corso che ha l'annuale. */
+export function vociDelCorso(voci: VoceCorso[], listino: Listino, c: CorsoRef): Array<VoceCorso & { formula: 'trimestre' | 'annuale' }> {
+  const nomi = nomiDel(listino, c)
+  return voci.flatMap((v) => {
+    const f = formulaDi(v.descrizione)
+    return f && (f.piu ? conAnnuale(listino, c) : f.nomi.some((n) => nomi.includes(n))) ? [{ ...v, formula: f.formula }] : []
+  })
+}
+
 /**
  * Uno stato per iscrizione in corso a un corso a pagamento, per nome del
  * corso. undefined se le ricevute non si sono lette (`vociCorsi` assente).
@@ -130,11 +139,7 @@ export function statoCorsi(
     .map((c): StatoCorso => {
       // Il termine dell'annuale (`oltre`) resta quello di oggi: si guarda a quel giorno solo quel che copre.
       const giorno = alGiorno(c)
-      const nomi = nomiDel(listino, c)
-      const sue = voci.flatMap((v) => {
-        const f = formulaDi(v.descrizione)
-        return f && (f.piu ? conAnnuale(listino, c) : f.nomi.some((n) => nomi.includes(n))) ? [{ ...v, formula: f.formula }] : []
-      })
+      const sue = vociDelCorso(voci, listino, c)
       const base = { corsoId: c.id, corso: c.nome }
       // Anche un trimestre che parte domani, già pagato, copre: non si sollecita chi ha pagato in anticipo.
       const pagata = piuLontana(sue.filter((v) => v.mancano === 0 && (!v.al || v.al >= giorno)))
