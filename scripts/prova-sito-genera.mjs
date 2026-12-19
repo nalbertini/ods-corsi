@@ -346,6 +346,8 @@ console.log('\nLink leggibili e recapiti')
   ok('il piede ha l’indirizzo di CONTATTI', C.indirizzo !== undefined && pie.includes(C.indirizzo), true)
   ok('il piede ha il telefono di CONTATTI', C.telefono !== undefined && pie.includes(C.telefono), true)
   ok('e sono quelli attesi (Via Vittorio Sassi 26, Collegno · 346 329 2786)', [C.indirizzo, C.telefono], ['Via Vittorio Sassi 26, Collegno', '346 329 2786'])
+  // I dati fiscali dell'ASD stanno in ogni pagina: la legge li chiede sul sito, e prima mancavano.
+  ok('il piede ha nome, C.F. e P.IVA dell’ASD', ['Asd Il Centro Judo', 'C.F. 95562500017', 'P.IVA 10002760014'].map((x) => pie.includes(x)), [true, true, true])
 }
 
 // ---------------------------------------------------------------------------

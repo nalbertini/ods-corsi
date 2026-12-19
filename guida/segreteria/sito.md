@@ -236,6 +236,10 @@ In fondo al piede di ogni pagina ci sono i loghi della FIJLKAM e della FIPE,
 con il link ai loro siti (si aprono in una scheda nuova). Da qui non si
 cambiano: non sono voci del footer.
 
+Sotto i loghi c'è una riga con il nome dell'ASD, il codice fiscale e la
+partita IVA. Non si cambiano né da qui né da **IMPOSTAZIONI**: se cambiano,
+va detto a chi cura l'app.
+
 L'app non ti lascia salvare se una voce non va, e dice quale:
 
 - una voce senza nome;
