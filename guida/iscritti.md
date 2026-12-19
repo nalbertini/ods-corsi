@@ -166,8 +166,8 @@ cognome fanno famiglia, a gruppi di due o tre.
   telefono, e il titolare come genitore per un minore, col suo codice fiscale. Si
   cambia tutto, prima di mandare: toccando un campo ancora com'era, il testo
   si seleziona e basta scrivere per sostituirlo; toccando di nuovo dentro il
-  testo il cursore va dove tocchi. Per un minore il documento non va portato:
-  è quello del genitore, che la segreteria ha già.
+  testo il cursore va dove tocchi. Per un minore la carta d'identità è la
+  sua, dai 6 anni; sotto i 6 anni non serve.
 - **Quanto costa**, nel modulo, scelti corsi e formula: la quota
   associativa, il corso, e le offerte del listino. Con più corsi annuali,
   **più corsi**: i corsi insieme costano al massimo 660 €, la quota a parte.
