@@ -82,14 +82,13 @@ export const PAGAMENTO: {
 export const REGOLAMENTO: string | undefined = undefined
 
 /**
- * Le prove, prima dei passi: una lezione sola o una settimana intera. Non
- * sono un passo dell'iscrizione, si fanno prima di decidere.
+ * La prova, prima dei passi: una settimana intera (la lezione singola non si
+ * fa più). Non è un passo dell'iscrizione, si fa prima di decidere.
  */
 export const PROVA = {
   costi: [
-    { cosa: 'Una lezione', costo: '3 €' },
     { cosa: 'Una settimana', costo: '10 €' },
   ],
   etichetta: 'Non sai ancora quale corso?',
-  testo: 'Una lezione per provare un corso, o una settimana per provare tutti gli sport e scegliere quello giusto, prima di iscriversi.',
+  testo: 'Una settimana per provare tutti gli sport e scegliere quello giusto, prima di iscriversi.',
 }
