@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.263.1 — 19 dicembre 2026
+
+### Modificato
+
+- L'informativa privacy dice chi riceve i dati dei pagamenti online e dove sta la copia di sicurezza
+
 ## 0.263.0 — 10 dicembre 2026
 
 ### Novità
