@@ -10,6 +10,16 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.265.0 — 19 dicembre 2026
+
+### Novità
+
+- Nel piede del sito il nome dell'ASD, il codice fiscale e la partita IVA
+
+### Modificato
+
+- Nella pagina delle iscrizioni la prova è solo la settimana a 10 €
+
 ## 0.264.1 — 19 dicembre 2026
 
 ### Risolto
