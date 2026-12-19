@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.263.3 — 19 dicembre 2026
+
+### Risolto
+
+- L'informativa dice giusto del certificato, del documento dei minori e della privacy del sito
+
 ## 0.263.2 — 19 dicembre 2026
 
 ### Modificato
