@@ -69,11 +69,11 @@ ok('bambino di 4 anni: non serve', [piccolo.nome, piccolo.tono], ['NON SERVE', '
 
 // ---- 2. Il documento -------------------------------------------------------
 console.log('\n2. Riquadro del documento')
-ok('in segreteria, minore', f('riquadroDocumento', true, true), { nome: 'IN SEGRETERIA', sotto: 'copia del genitore, in segreteria', tono: 'verde', tasto: 'Non c’è più' })
+ok('in segreteria, minore', f('riquadroDocumento', true, true), { nome: 'IN SEGRETERIA', sotto: 'copia in segreteria', tono: 'verde', tasto: 'Non c’è più' })
 ok('in segreteria, adulto', f('riquadroDocumento', true, false), { nome: 'IN SEGRETERIA', sotto: 'copia in segreteria', tono: 'verde', tasto: 'Non c’è più' })
 const senzaDoc = { attiva: true, certificato: { conFile: false }, documento: false, pagamento: { stato: 'da_pagare' }, quote: [], natoIl: '2012-10-01' }
 const parolaDoc = seg.timbriScheda(senzaDoc, OGGI).documento.parola
-ok('senza documento, minore', f('riquadroDocumento', false, true), { nome: parolaDoc, sotto: 'va mostrato in segreteria, quello del genitore', tono: 'giallo', tasto: 'La copia è in segreteria' })
+ok('senza documento, minore', f('riquadroDocumento', false, true), { nome: parolaDoc, sotto: 'va mostrato in segreteria: il suo, dai 6 anni', tono: 'giallo', tasto: 'La copia è in segreteria' })
 ok('senza documento, adulto: il sotto', f('riquadroDocumento', false, false).sotto, 'va mostrato in segreteria')
 
 // ---- 4-5. I corsi ----------------------------------------------------------

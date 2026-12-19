@@ -70,8 +70,8 @@ export function riquadroCertificato(c: CertificatoSeg, natoIl: string | undefine
 export function riquadroDocumento(documento: boolean, minore: boolean): Riquadro & { tasto: string } {
   const { parola: nome, tono } = timbroDocumento(documento)
   return documento
-    ? { nome, sotto: minore ? 'copia del genitore, in segreteria' : 'copia in segreteria', tono, tasto: 'Non c’è più' }
-    : { nome, sotto: minore ? 'va mostrato in segreteria, quello del genitore' : 'va mostrato in segreteria', tono, tasto: 'La copia è in segreteria' }
+    ? { nome, sotto: 'copia in segreteria', tono, tasto: 'Non c’è più' }
+    : { nome, sotto: minore ? 'va mostrato in segreteria: il suo, dai 6 anni' : 'va mostrato in segreteria', tono, tasto: 'La copia è in segreteria' }
 }
 
 /** La quota in una frase, per il caso che è: le date ci sono solo dove servono. */

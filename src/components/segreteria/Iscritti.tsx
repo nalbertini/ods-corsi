@@ -2365,7 +2365,7 @@ function Certificato({ d, p, fai, onCambiato }: { d: DatiSegreteria; p: PersonaS
 
 /**
  * Il documento d'identità: la copia sta su carta, in segreteria, e qui si
- * segna solo che c'è. Per un minore è quello del genitore.
+ * segna solo che c'è. Per un minore è il suo, dai 6 anni.
  */
 function Documento({ d, p, minore, fai, onCambiato }: { d: DatiSegreteria; p: PersonaSeg; minore: boolean; fai: Fai; onCambiato: () => void }) {
   const r = riquadroDocumento(p.documento, minore)
