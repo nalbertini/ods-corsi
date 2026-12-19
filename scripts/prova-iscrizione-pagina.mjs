@@ -5,7 +5,7 @@
 //
 // La pagina corta: il titolo, cosa ti serve (una cosa per riga), un riquadro
 // breve con la quota e le due offerte, la prova e i dubbi in un riquadro solo,
-// COMPILA LA RICHIESTA una volta sola in fondo. I prezzi di ogni corso e come
+// COMPILA LA RICHIESTA una volta sola in fondo. I contributi di frequenza di ogni corso e come
 // si paga stanno in una pagina a parte, `iscrizioni/#prezzi`. Testi e ordine
 // in `lib/paginaIscrizioni.ts`, non nel .tsx.
 // Design: docs/design-canvas/iscrizione-oggi/X1-PaginaSenzaCosti.dc.html e
@@ -115,10 +115,10 @@ ok('con Satispay', prova(() => P.costiBreve(50, true)), {
   etichetta: 'QUANTO COSTA · 2026/27',
   titolo: 'Quota associativa 50 €, più il corso.',
   righe: RIGHE,
-  testo: 'I prezzi di ogni corso e come si paga: Satispay, bonifico o contanti, nella richiesta.',
-  tasto: 'PREZZI E PAGAMENTO',
+  testo: 'I contributi di frequenza di ogni corso e come si paga: Satispay, bonifico o contanti, nella richiesta.',
+  tasto: 'QUOTE E PAGAMENTO',
 })
-ok('senza Satispay la frase non lo nomina', prova(() => P.costiBreve(50, false).testo), 'I prezzi di ogni corso e come si paga: bonifico o contanti, nella richiesta.')
+ok('senza Satispay la frase non lo nomina', prova(() => P.costiBreve(50, false).testo), 'I contributi di frequenza di ogni corso e come si paga: bonifico o contanti, nella richiesta.')
 // Il pagamento non si rimanda più: nessun testo della pagina dice di pagare in segreteria o dopo la richiesta.
 // COME_SI_PAGA è fuori: coi contanti si paga in segreteria, per decisione del 2026-11-14 (provato sopra).
 // Il certificato «lo porti in segreteria» resta: la sua voce si toglie prima di cercare.

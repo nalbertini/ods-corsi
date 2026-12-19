@@ -214,7 +214,7 @@ ok('i prezzi del listino, anche coi centesimi', m.vociDelCorso('Lotta 3', '2026-
 ok('il saldo fino alla data del listino', m.vociDelCorso('Lotta 3', '2026-09-16', nuovo).map((v) => v.voce('2026-09-16').prezzo), [49000, 18500])
 ok('un corso che non è nel listino non ha voci', m.vociDelCorso('Judo 3', '2026-09-10', nuovo), [])
 ok('due corsi con lo stesso nome no', m.cosaNonVaListino({ ...nuovo, corsi: [...nuovo.corsi, { ...nuovo.corsi[0], corso: 'lotta  3' }] }), '«lotta  3» c’è due volte: le ricevute non saprebbero quale prendere')
-ok('una riga senza prezzi no', m.cosaNonVaListino({ ...nuovo, corsi: [{ ...nuovo.corsi[0], prezzi: [{}] }] }), 'Una riga di «Lotta 3» non ha nessun prezzo')
+ok('una riga senza prezzi no', m.cosaNonVaListino({ ...nuovo, corsi: [{ ...nuovo.corsi[0], prezzi: [{}] }] }), 'Una riga di «Lotta 3» non ha nessun contributo')
 ok('più righe senza nome no', m.cosaNonVaListino({ ...nuovo, corsi: [{ ...nuovo.corsi[0], prezzi: [{ annuale: 1 }, { annuale: 2 }] }] }).startsWith('«Lotta 3» ha più righe'), true)
 ok('vuoto vuol dire il foglio', m.listinoDa(null), null)
 ok('senza corsi vale il foglio', m.listinoDa({ quota: 10, corsi: [] }), null)
@@ -561,7 +561,7 @@ console.log('La ricevuta sulla carta intestata')
   }
 
   // Senza carta la ricevuta è quella di oggi: lo stesso contenuto, pagina per pagina, e niente disegnato sopra.
-  const OGGI = { 'la 116': '3a43b6bd59dcf0d2', 'quella con sette voci': '5782764b0ddedb7a', 'l’annullata': 'd504cf943b1cbb91' }
+  const OGGI = { 'la 116': '565fb64c547d07eb', 'quella con sette voci': '3148f8c992a94ab4', 'l’annullata': '17ad35a9fc000617' }
   for (const [nome, r] of [['la 116', quella], ['quella con sette voci', tante], ['l’annullata', annullata]]) {
     const p = await fai(r)
     ok(`${nome}, senza carta: nessun XObject Form`, p.errore ?? p.pagine.map((q) => q.forme.length), p.pagine?.map(() => 0))

@@ -363,7 +363,7 @@ export function DaFare({ conti, onVai, onRiprova }: { conti: ContiDaFare; onVai:
       chiave: 'listino',
       n: conti.listino ? conti.listino.length : null,
       titolo: (n) => uno(n, TESTI_DA_FARE.listino.singolare, TESTI_DA_FARE.listino.plurale),
-      sotto: `${prezziMancantiInBreve(conti.listino ?? [])} Nel conto del modulo il prezzo resta da confermare.`,
+      sotto: `${prezziMancantiInBreve(conti.listino ?? [])} Nel conto del modulo il contributo resta da confermare.`,
       aPosto: 'listino',
       voce: 'listino',
       apri: () => ['listino'],

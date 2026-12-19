@@ -16,7 +16,7 @@ import type { SchedaIscritto } from './iscritto'
 
 export const CORSO_SPENTO = 'Pagare online non è ancora attivo: il corso si paga in palestra.'
 export const CORSO_PAGATO = 'Questo corso è già stato pagato: la segreteria prepara la ricevuta.'
-const DA_SEGRETERIA = 'Per questo corso il prezzo lo fa la segreteria: chiedi lì o paga in palestra'
+const DA_SEGRETERIA = 'Per questo corso il contributo lo fa la segreteria: chiedi lì o paga in palestra'
 
 /** I corsi che l'iscritto può essere chiamato a pagare: non coperti, o con l'eccezione «fuori dall'app» scaduta. */
 export const DA_PAGARE: StatoCorso['come'][] = ['da_pagare', 'scaduto', 'fuori_scaduto']

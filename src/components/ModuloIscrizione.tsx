@@ -231,7 +231,7 @@ export function ModuloIscrizione({ onChiudi, nucleo, torna = 'TORNA ALLE ISCRIZI
   useEffect(() => {
     if (altriVisibili) setAltriApertiAMano(true)
   }, [altriVisibili])
-  const tasto = (c: CorsoPerEta) => ({ id: c.id, testo: c.nome, riga: [c.riga, c.prezzoDaConfermare && 'prezzo da confermare'].filter(Boolean).join(' · ') || undefined })
+  const tasto = (c: CorsoPerEta) => ({ id: c.id, testo: c.nome, riga: [c.riga, c.prezzoDaConfermare && 'contributo da confermare'].filter(Boolean).join(' · ') || undefined })
   const certificato = certificatoDaPortare(
     natoIl,
     (corsi ?? []).filter((c) => b.corsi.includes(c.id)).map((c) => c.nome),
@@ -1158,7 +1158,7 @@ export function QuantoCosta({ nome, cognome, corsi, formula, abbonamenti, contan
           </Dettaglio>
         )}
         {formula === 'trimestre' && abbonamenti.length > 0 && <Dettaglio>Lo sconto famiglia vale sugli annuali, non sul trimestre.</Dettaglio>}
-        {s.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza prezzo nel listino: {s.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
+        {s.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza contributo nel listino: {s.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
         <Dettaglio>È una stima dal listino: le altre offerte e l’importo giusto li conferma la segreteria.</Dettaglio>
         {/* Senza nome il bonifico arriverebbe senza: la causale aspetta che lo si scriva. */}
         {!contanti && <Bonifico causale={nome && cognome ? causale(nome, cognome, corsi.map((c) => c.nome)) : null} satispay />}
@@ -1232,7 +1232,7 @@ function IlPagamento({ stima, modo, puoi, carta, bonifico, contanti, onModo, cau
         <span className="modulo-etichetta">QUANTO PAGHI</span>
         <Riquadro stretto>
           <Conto s={stima} />
-          {stima.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza prezzo nel listino: {stima.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
+          {stima.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza contributo nel listino: {stima.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
         </Riquadro>
       </div>
       <div className="modulo-campo modulo-largo">

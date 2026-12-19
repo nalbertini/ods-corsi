@@ -5,7 +5,7 @@
 //
 // Un corso «semplice» ha una sola riga di prezzo nel listino: l'iscritto, o il
 // titolare per chi non ha un accesso suo, lo paga annuale o trimestre. Con più
-// righe (sconti, più corsi insieme) il prezzo lo fa la segreteria. L'importo lo
+// righe (sconti, più corsi insieme) il contributo lo fa la segreteria. L'importo lo
 // calcola il database dal listino (`satispay_prepara_corso`, provata da
 // `supabase/prova/corso-satispay.sql`, con gli stessi casi e gli stessi messaggi).
 // Le regole stanno in `src/lib/satispay.ts`, `corsiDaPagare.ts`,
@@ -89,7 +89,7 @@ const conTesto = (v, testo) => (rifiutata(v) ? String(v) === `ERRORE: ${testo}` 
 const T_NON_ISCRITTO = 'Questa persona non è iscritta a questo corso'
 const T_FORMULA = 'Scegli se pagare l’annuale o il trimestre'
 const T_NON_IN_LISTINO = 'Il corso non è nel listino: chiedi alla segreteria'
-const T_SEGRETERIA = 'Per questo corso il prezzo lo fa la segreteria: chiedi lì o paga in palestra'
+const T_SEGRETERIA = 'Per questo corso il contributo lo fa la segreteria: chiedi lì o paga in palestra'
 const T_RICEVUTA = 'Il corso ha già una ricevuta: per quel che manca chiedi alla segreteria'
 const T_FUORI_APP = 'Il corso risulta già pagato fuori dall’app: chiedi alla segreteria'
 const T_SATISPAY = 'Hai già pagato con Satispay: la segreteria prepara la ricevuta'
@@ -155,7 +155,7 @@ console.log('\n3. quando si può pagare il corso')
   ok('pagata fuori app e finita: sì', puoi({ ...dapagare, come: 'fuori_scaduto' }), { formula: 'annuale', importo: 30000 })
   ok('senza importi dal database: niente tasto', veto(puoi(dapagare, { prezzi: {} })), true)
   ok('…nemmeno se mancano del tutto', veto(puoi(dapagare, { prezzi: undefined })), true)
-  ok('con più righe di prezzo il prezzo lo fa la segreteria: niente tasto, dice cosa fare', [veto(puoi(dapagare, { segreteria: true })), puoi(dapagare, { segreteria: true }).perche?.includes('segreteria')], [true, true])
+  ok('con più righe di prezzo il contributo lo fa la segreteria: niente tasto, dice cosa fare', [veto(puoi(dapagare, { segreteria: true })), puoi(dapagare, { segreteria: true }).perche?.includes('segreteria')], [true, true])
   ok('senza rete: serve la rete', puoi(dapagare, { online: false }), { perche: 'Serve la rete per pagare', motivo: 'rete' })
   ok('Satispay spento: niente tasto, e dice cosa fare', veto(puoi(dapagare, { attivo: false })), true)
   ok('minorenne, da sé: no', veto(puoi(dapagare, { adulto: false })), true)
@@ -236,7 +236,7 @@ console.log('\n5. la modalità prova: pagaCorsoProva')
   li.salvaListinoProva?.(listino([voce(corsoA, [{ annuale: 300, trimestre: 120 }]), voce(corsoB, [{ annuale: 200 }])]))
   await nessunaScrittura('…né una formula senza prezzo (qui il Pilates ha solo l\'annuale)', T_NON_IN_LISTINO, corsoB, 'trimestre')
   li.salvaListinoProva?.(listinoSemplice())
-  await nessunaScrittura('con più righe di prezzo il prezzo lo fa la segreteria', T_SEGRETERIA, corsoB, 'annuale')
+  await nessunaScrittura('con più righe di prezzo il contributo lo fa la segreteria', T_SEGRETERIA, corsoB, 'annuale')
   // Un listino vuoto non vale (torna quello di fabbrica): il corso manca perché il listino ne ha un altro.
   li.salvaListinoProva?.(listino([voce({ id: 'altro', nome: 'Karate' }, [{ annuale: 100 }])]))
   await nessunaScrittura('un corso fuori listino non si paga', T_NON_IN_LISTINO)

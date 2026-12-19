@@ -142,8 +142,8 @@ restano come sono, e anche i giorni già chiusi (la chiusura non cambia: i soldi
 - **Il suggerimento**: un movimento su **Da classificare** apre con un riquadro giallo,
   **Suggerito · conferma tu**, con il **testo della banca** in cima, per confrontarlo, e sotto la **voce** e la **persona** affiancate. La **voce** è quella delle
   altre righe uguali (almeno due, tutte sulla stessa voce); se non ci sono, si capisce dall'importo:
-  50 € è la **Quota associativa**, il prezzo di un corso del listino è **Corsi e altri pagamenti**, e un
-  importo che non combacia con nessun prezzo va lo stesso su **Corsi e altri pagamenti**, con un avviso
+  50 € è la **Quota associativa**, il contributo di un corso del listino è **Corsi e altri pagamenti**, e un
+  importo che non combacia con nessun contributo va lo stesso su **Corsi e altri pagamenti**, con un avviso
   in giallo: controlla che sia giusta. La **persona** si cerca mettendo insieme quel che si sa, e ogni
   cosa conta: il nome scritto nel testo («Satispay · Elisa M.»: nome intero, o nome e iniziale del
   cognome); il nome e cognome del **genitore** come sono nei dati di registrazione (i minori li paga di

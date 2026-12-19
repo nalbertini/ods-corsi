@@ -256,7 +256,7 @@ function ElencoCorsi({
   const [aperti, setAperti] = useState(false)
   const fuoriEta = perEta.altri.filter((c) => scelti.includes(c.id)).map((c) => c.nome)
   const mostraAltri = altriAperti(aperti, perEta.altri, scelti)
-  const tasto = (c: P.CorsoProposto) => ({ id: c.id, testo: c.nome, riga: [c.riga, c.prezzoDaConfermare && 'prezzo da confermare'].filter(Boolean).join(' · ') || undefined, orario: c.orario })
+  const tasto = (c: P.CorsoProposto) => ({ id: c.id, testo: c.nome, riga: [c.riga, c.prezzoDaConfermare && 'contributo da confermare'].filter(Boolean).join(' · ') || undefined, orario: c.orario })
   const inCima = !!(perEta.stessaOra?.length || perEta.vicini?.length || perEta.stessiGiorni?.length)
   const descritto = nota ? `${id}-nota` : undefined
   return (
@@ -791,7 +791,7 @@ function Flusso({
                   {f}
                 </span>
               ))}
-              {riassunto.famiglia && riassunto.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">{riassunto.senzaPrezzo.join(', ')}: prezzo da confermare, lo dice la segreteria.</Dettaglio>}
+              {riassunto.famiglia && riassunto.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">{riassunto.senzaPrezzo.join(', ')}: contributo da confermare, lo dice la segreteria.</Dettaglio>}
             </>
           )}
           <Titoletto dentro>E ADESSO</Titoletto>
@@ -1376,7 +1376,7 @@ function Flusso({
                 {conto ? (
                   <>
                     <Conto righe={conto.righe} totale={conto.totale} />
-                    {conto.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza prezzo nel listino: {conto.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
+                    {conto.senzaPrezzo.length > 0 && <Dettaglio tono="avviso">Senza contributo nel listino: {conto.senzaPrezzo.join(', ')}. Lo dice la segreteria.</Dettaglio>}
                     <Dettaglio>
                       Paga questo totale{conto.conSconto ? ': lo sconto è già dentro' : ''}. Se la segreteria trova una differenza, te lo dice lei.{col ? ` Bonifico a ${PAGAMENTO.intestatario}:` : ''}
                     </Dettaglio>

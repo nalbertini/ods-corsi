@@ -822,7 +822,7 @@ console.log('\n13b. «Ti iscrivi anche tu?»: i corsi alla stessa ora, dal calen
   ok('Kendo (mer) non è alla stessa ora: resta nei senza anni', [agi.stessaOra.some((c) => c.id === 'kendo'), agi.senzaAnni.some((c) => c.id === 'kendo')], [false, true])
   ok('senza riga del listino, la riga è l’orario del calendario', rigaDi(agi.senzaAnni, 'kendo'), 'mercoledì 18.00-19.00')
   ok('e così per gli altri senza voce: Yoga', rigaDi(agi.senzaAnni, 'yoga'), 'lunedì e mercoledì 18.00-19.00 · venerdì 18.30-19.30')
-  ok('«prezzo da confermare» non sta nella riga: lo dice la schermata', agi.senzaAnni.some((c) => c.riga?.includes('prezzo da confermare')), false)
+  ok('«contributo da confermare» non sta nella riga: lo dice la schermata', agi.senzaAnni.some((c) => c.riga?.includes('contributo da confermare')), false)
   ok('gli adatti tengono la riga del listino', rigaDi(ag.adatti, 'judo-adulti'), rigaDi(perEta.adatti, 'judo-adulti'))
   ok('senza anni: tolti quelli proposti in cima e quelli del figlio', ag.senzaAnni.map((c) => c.id), perEta.senzaAnni.map((c) => c.id).filter((id) => !proposti(ag).includes(id) && id !== 'judo-agonisti'))
   // Un corso di cui il listino non dice gli anni (in prova ogni voce li ha: Kendo è inventato) resta dov'è, non si propone e basta.
@@ -1176,12 +1176,12 @@ console.log('\n19. la barra compatta: markup e stile')
   const conPsico = [...corsi, { id: 'psico', nome: 'Psicomotricità' }]
   const famPsico = coi({ corsi: ['psico'] })
   const psico = tFam(famPsico, 0, 3, conPsico)
-  ok('il corso dell’io senza prezzo: lo dice la riga', [psico?.righe?.startsWith('Matteo 350 € + Paola 50 €'), psico?.righe?.includes('Psicomotricità prezzo da confermare')], [true, true])
+  ok('il corso dell’io senza prezzo: lo dice la riga', [psico?.righe?.startsWith('Matteo 350 € + Paola 50 €'), psico?.righe?.includes('Psicomotricità contributo da confermare')], [true, true])
   ok('il corso dell’io senza prezzo: il totale è quello di contoDellaFamiglia', psico?.totale, totaleDi(famPsico, conPsico))
   ok('bambino e io: LA FAMIGLIA (6) non lo mostra', tFam(famiglia, 0, 6), undefined)
-  // Un corso senza prezzo nel listino non vale 0: la riga lo dice, e il totale è solo quello che si sa.
+  // Un corso senza contributo nel listino non vale 0: la riga lo dice, e il totale è solo quello che si sa.
   const senzaPrezzo = (l = listino) => m.totaleDelPasso(adulto({ corsi: ['psico'] }), 2, [...corsi, { id: 'psico', nome: 'Psicomotricità' }], l, giorno)
-  ok('corso senza prezzo: la riga dice «prezzo da confermare»', senzaPrezzo()?.righe, 'Quota 50 € + Psicomotricità prezzo da confermare')
+  ok('corso senza prezzo: la riga dice «contributo da confermare»', senzaPrezzo()?.righe, 'Quota 50 € + Psicomotricità contributo da confermare')
   ok('corso senza prezzo: il totale è la sola quota', senzaPrezzo()?.totale, '50 €')
   ok('l’io senza corso ancora: nel conto solo il bambino', tFam(coi({ corsi: [] }), 0, 3), { etichetta: 'TOTALE FAMIGLIA', righe: 'Matteo 350 €', totale: '350 €' })
 }
@@ -1301,7 +1301,7 @@ console.log('\n19. la barra compatta: markup e stile')
   const giorno = '2026-10-06'
   // Firma attesa: riassuntoEsito(stato, corsi, listino, giorno) → { importo?: string, daPagare: boolean, senzaPrezzo: string[], contatti: { email: string, telefono: string } }.
   // importo: «410 €» come totaleDelPasso; con più persone (bambino e io) il conto della famiglia con lo sconto (contoDellaFamiglia).
-  // senzaPrezzo: i nomi dei corsi senza prezzo nel listino («prezzo da confermare»); l'importo è quello che si sa.
+  // senzaPrezzo: i nomi dei corsi senza contributo nel listino («contributo da confermare»); l'importo è quello che si sa.
   const r = (stato, l = listino, c = corsi) => { try { return m.riassuntoEsito(stato, c, l, giorno) } catch (e) { return { ERRORE: e.message } } }
   const euro = (cent) => `${cent / 100} €`
 
@@ -1320,7 +1320,7 @@ console.log('\n19. la barra compatta: markup e stile')
   ok('famiglia: l’importo è quello del conto con lo sconto, stessi centesimi', [rF(famiglia).importo, conto?.totale], ['700 €', 70000])
   ok('famiglia: lo sconto c’è, quindi meno della somma dei due', conto?.totale < 35000 + 41000, true)
   ok('famiglia, con la ricevuta: niente da pagare', rF(coi({}, { file: { documento: F('d.jpg'), ricevuta: F('r.jpg') } })).daPagare, false)
-  // Cosa scrive la schermata lo decide la lib: `pagamento` e `famiglia`, `conSconto` e i corsi senza prezzo anche per due richieste.
+  // Cosa scrive la schermata lo decide la lib: `pagamento` e `famiglia`, `conSconto` e i corsi senza contributo anche per due richieste.
   ok('pagamento: da pagare con importo', r(adulto()).pagamento, 'importo')
   ok('pagamento: con la ricevuta', r(adulto({}, { file: { documento: F('d.jpg'), ricevuta: F('r.jpg') } })).pagamento, 'ricevuta')
   ok('pagamento: da pagare ma senza listino, l’importo non c’è', r(adulto(), null).pagamento, 'senzaImporto')
@@ -2011,7 +2011,7 @@ console.log('\n38. QUANTO PAGHI')
   const fam = chiama(() => m.contoDellaFamiglia(tre, corsi, listino, giorno))
   const cTre = conto(tre)
   ok('più persone: le righe del conto della famiglia', soloTestoEImporto(cTre?.righe), soloTestoEImporto(fam?.righe))
-  ok('più persone: il totale, i corsi senza prezzo, e se c’è lo sconto', [cTre?.totale, cTre?.senzaPrezzo, cTre?.conSconto], [fam?.totale, fam?.senzaPrezzo, fam?.righe.some((r) => r.importo < 0)])
+  ok('più persone: il totale, i corsi senza contributo, e se c’è lo sconto', [cTre?.totale, cTre?.senzaPrezzo, cTre?.conSconto], [fam?.totale, fam?.senzaPrezzo, fam?.righe.some((r) => r.importo < 0)])
   const stato = chiama(() => m.contoDellaFamiglia(conIo, corsi, listino, giorno))
   const cAnche = conto(conIo)
   ok('bambino e io: le righe di contoDellaFamiglia', soloTestoEImporto(cAnche?.righe), soloTestoEImporto(stato?.righe))
@@ -2719,7 +2719,7 @@ console.log('\n43. ORARI EVIDENZIATI')
   ok('nessun corso dei gruppi ha più il perché', ['stessaOra', 'vicini', 'stessiGiorni'].some((k) => (ep[k] ?? []).some((c) => 'perche' in c)), false)
   // Un corso alla stessa ora che il listino non ha: il prezzo resta da confermare, accanto all'orario a pezzi.
   const conPrep = chiama(() => m.corsiDelFamiliare([luca, marco], 1, [...corsi, { id: 'prep', nome: 'Preparazione atletica' }], listino, [...orariC, ora('prep', 1, '18:00'), ora('prep', 3, '18:00')])) ?? {}
-  ok('senza voce nel listino: prezzo da confermare e orario a pezzi, niente riga vuota', (conPrep.stessaOra ?? []).find((c) => c.id === 'prep'), { id: 'prep', nome: 'Preparazione atletica', prezzoDaConfermare: true, orario: [T('lunedì'), S(' e mercoledì '), T('18.00-19.00')] })
+  ok('senza voce nel listino: contributo da confermare e orario a pezzi, niente riga vuota', (conPrep.stessaOra ?? []).find((c) => c.id === 'prep'), { id: 'prep', nome: 'Preparazione atletica', prezzoDaConfermare: true, orario: [T('lunedì'), S(' e mercoledì '), T('18.00-19.00')] })
   const marta = adulto({ nome: 'Marta', natoIl: '1990-03-03', codiceFiscale: cfDi('Marta', 'Rossi', '1990-03-03', true), corsi: [] })
   const am = chiama(() => m.corsiDelFamiliare([luca, marta], 1, corsi, listino, orariC)) ?? {}
   ok('lo stesso corso dell’adulto: l’età e l’orario tutto in nero', [am.stessaOra?.[0]?.riga, am.stessaOra?.[0]?.orario], ['nati nel 2008 o prima', [T('lunedì e giovedì 18.00-19.30')]])

@@ -1953,7 +1953,7 @@ console.log('\nuna modifica non salvata: CHI FA LE RICEVUTE e il LISTINO chiedon
   ok('listino con i campi in un altro ordine: non è una modifica', lc({ offerte: listino.offerte, corsi: listino.corsi.map((c) => ({ prezzi: c.prezzi, orari: c.orari, eta: c.eta, corso: c.corso })), saldoEntro: listino.saldoEntro, quota: 30 }), false)
   ok('listino con i corsi scambiati di posto: è una modifica', lc({ ...listino, corsi: [listino.corsi[1], listino.corsi[0]] }), true)
   ok('listino con un prezzo che non si capisce: è una modifica', lc('Un prezzo di «Judo» non si capisce: «4x»'), true)
-  ok('listino con i corsi senza prezzo in un altro ordine: non è una modifica', m.listinoCambiato?.({ ...listino, senzaPrezzoVaBene: ['a', 'b'] }, { ...listino, senzaPrezzoVaBene: ['b', 'a'] }), false)
+  ok('listino con i corsi senza contributo in un altro ordine: non è una modifica', m.listinoCambiato?.({ ...listino, senzaPrezzoVaBene: ['a', 'b'] }, { ...listino, senzaPrezzoVaBene: ['b', 'a'] }), false)
 }
 
 console.log('\nil LISTINO, BUTTA I CAMBI: la domanda dice cosa si butta')
@@ -1981,7 +1981,7 @@ console.log('\nil LISTINO, BUTTA I CAMBI: la domanda dice cosa si butta')
   ok('due corsi scambiati di posto: l’ordine dei corsi', cambi({ ...salvata, corsi: [salvata.corsi[1], salvata.corsi[0], salvata.corsi[2]] }), ['l’ordine dei corsi'])
   ok('un’offerta col testo cambiato: le offerte', cambi({ ...salvata, offerte: [{ chiave: 1, titolo: 'FAMIGLIA', testo: 'sconto del 10%' }] }), ['le offerte'])
   ok('corsi senza prezzo a,b → b,a: niente da buttare', cambi({ ...salvata, senzaPrezzoVaBene: ['b', 'a'] }), [])
-  ok('corsi senza prezzo a → a,c: i corsi senza prezzo', m.cambiNellaBozza({ ...salvata, senzaPrezzoVaBene: ['a'] }, { ...salvata, senzaPrezzoVaBene: ['a', 'c'] }), ['i corsi senza prezzo'])
+  ok('corsi senza prezzo a → a,c: i corsi senza contributo', m.cambiNellaBozza({ ...salvata, senzaPrezzoVaBene: ['a'] }, { ...salvata, senzaPrezzoVaBene: ['a', 'c'] }), ['i corsi senza contributo'])
   ok(
     'quota, «Judo 2» cambiato e «Aikido» tolto: in quest’ordine',
     cambi({ ...salvata, quota: '25', corsi: [salvata.corsi[0], { ...salvata.corsi[1], nota: 'solo il sabato' }] }),
@@ -2002,7 +2002,7 @@ console.log('\nil LISTINO, BUTTA I CAMBI: la domanda dice cosa si butta')
       offerte: [],
       senzaPrezzoVaBene: ['a'],
     }),
-    ['la quota', 'la data del saldo', 'l’ordine dei corsi', 'le offerte', 'i corsi senza prezzo', '«Judo 1»', '«Lotta 5» (nuovo)', '«Aikido» (tolto)'],
+    ['la quota', 'la data del saldo', 'l’ordine dei corsi', 'le offerte', 'i corsi senza contributo', '«Judo 1»', '«Lotta 5» (nuovo)', '«Aikido» (tolto)'],
   )
 
   // La domanda di BUTTA I CAMBI: le prime sei voci, il resto contato.

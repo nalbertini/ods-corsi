@@ -18,7 +18,7 @@
   <span style="font-size: 13px; color: {{c.dim}}; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; display: {{mostraLink}}">{{link}}</span>
 </div>
 </x-dc>
-<script data-dc-script data-props='{"testo":{"editor":"text","default":"Judo principianti: senza prezzo nel listino"},"link":{"editor":"text","default":"Va bene senza prezzo"},"rosso":{"editor":"boolean","default":true},"$preview":{"width":700,"height":44}}'>
+<script data-dc-script data-props='{"testo":{"editor":"text","default":"Judo principianti: senza contributo nel listino"},"link":{"editor":"text","default":"Va bene senza contributo"},"rosso":{"editor":"boolean","default":true},"$preview":{"width":700,"height":44}}'>
 // Riproduzione 1:1 di una riga di `Segnalazioni` in src/components/segreteria/Listino.tsx: riga alta 44px, 14px,
 // rosso-testo quando manca qualcosa, `sec` quando la segreteria ha detto «va bene così». Il link a destra e' un
 // .sg-link (src/styles.css riga 1534): 13px, `dim`, sottolineato con offset 3px. Senza `link` non c'e' (la riga
@@ -31,9 +31,9 @@ class Component extends DCLogic {
   renderVals() {
     const p = this.props;
     const c = T.sito;
-    const link = p.link ?? 'Va bene senza prezzo';
+    const link = p.link ?? 'Va bene senza contributo';
     return {
-      c, testo: p.testo ?? 'Judo principianti: senza prezzo nel listino', link,
+      c, testo: p.testo ?? 'Judo principianti: senza contributo nel listino', link,
       mostraLink: link ? 'inline' : 'none',
       colore: p.rosso === false ? c.sec : c.rossoTesto,
     };

@@ -119,7 +119,7 @@ function PagaCorso({ dati, scheda, stato, chi, attivo, online }: { dati: DatiIsc
         </>
       ) : prezzi?.segreteria ? (
         <>
-          <Dettaglio tono="avviso">Qui c’è uno sconto o più corsi insieme: il prezzo lo fa la segreteria.</Dettaglio>
+          <Dettaglio tono="avviso">Qui c’è uno sconto o più corsi insieme: il contributo lo fa la segreteria.</Dettaglio>
           <Dettaglio>Chiedi alla segreteria o pagala in palestra.</Dettaglio>
         </>
       ) : (

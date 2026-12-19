@@ -255,7 +255,7 @@ export function cosaNonVa(r: DatiRicevuta, oggi: string, prossimo?: number): str
   for (const v of r.voci) {
     if (!v.descrizione.trim()) return 'Ogni voce vuole una descrizione'
     if (!Number.isInteger(v.quantita) || v.quantita < 1 || v.quantita > 99) return `La quantità di «${v.descrizione}» va da 1 a 99`
-    if (!Number.isInteger(v.prezzo) || v.prezzo < 0) return `Il prezzo di «${v.descrizione}» non va`
+    if (!Number.isInteger(v.prezzo) || v.prezzo < 0) return `L’importo di «${v.descrizione}» non va`
     if (v.dal && v.al && v.al < v.dal) return `Le date di «${v.descrizione}» sono al contrario`
     if (v.pagamenti.some((p) => !Number.isInteger(p.importo) || p.importo < 0)) return `Un pagamento di «${v.descrizione}» non va`
     // Senza data il pagamento prende quella della ricevuta, già controllata; quelli a zero non entrano, come in `fai_ricevuta`.

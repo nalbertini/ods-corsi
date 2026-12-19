@@ -110,7 +110,7 @@ export function cambiNellaBozza(salvata: BozzaDaConfrontare, bozza: BozzaDaConfr
   const comuni = (l: BozzaDaConfrontare['corsi']) => l.filter((c) => prima.has(c.chiave) && dopo.has(c.chiave)).map((c) => c.chiave).join()
   if (comuni(salvata.corsi) !== comuni(bozza.corsi)) cambi.push('l’ordine dei corsi')
   if (salvata.offerte.map(senzaChiave).join() !== bozza.offerte.map(senzaChiave).join()) cambi.push('le offerte')
-  if ([...salvata.senzaPrezzoVaBene].sort().join() !== [...bozza.senzaPrezzoVaBene].sort().join()) cambi.push('i corsi senza prezzo')
+  if ([...salvata.senzaPrezzoVaBene].sort().join() !== [...bozza.senzaPrezzoVaBene].sort().join()) cambi.push('i corsi senza contributo')
   for (const c of bozza.corsi) {
     const p = prima.get(c.chiave)
     if (!p) cambi.push(`${nome(c)} (nuovo)`)
@@ -324,11 +324,11 @@ export function prezziMancanti(l: Listino, corsi: ReadonlyArray<CorsoDi>, giorno
   return corsi.flatMap((c) => {
     if (!c.attivo || l.senzaPrezzoVaBene?.includes(c.id)) return []
     const v = voceDelCorso(l.corsi, c)
-    if (!v) return [{ id: c.id, nome: c.nome, frase: 'senza prezzo nel listino' }]
+    if (!v) return [{ id: c.id, nome: c.nome, frase: 'senza contributo nel listino' }]
     const annuale = v.prezzi.some((p) => p.annuale !== undefined || (p.saldo !== undefined && saldoAperto(giorno, l.saldoEntro)))
     const trimestre = v.prezzi.some((p) => p.trimestre !== undefined)
     const manca = [!annuale && 'dell’annuale', !trimestre && 'del trimestre'].filter(Boolean).join(' e ')
-    return manca ? [{ id: c.id, nome: c.nome, frase: `manca il prezzo ${manca}` }] : []
+    return manca ? [{ id: c.id, nome: c.nome, frase: `manca il contributo ${manca}` }] : []
   })
 }
 
@@ -379,22 +379,22 @@ export function cosaNonVaListino(l: Listino, corsi: ReadonlyArray<CorsoRef> = []
   for (const c of l.corsi) {
     const nome = c.corso.trim()
     if (c.corsoId) {
-      if (dei.has(c.corsoId)) return `Due voci sono dello stesso corso («${corsi.find((x) => x.id === c.corsoId)?.nome ?? nome}»): tieni una voce sola e metti le righe di prezzo là dentro`
+      if (dei.has(c.corsoId)) return `Due voci sono dello stesso corso («${corsi.find((x) => x.id === c.corsoId)?.nome ?? nome}»): tieni una voce sola e metti le righe di contributo là dentro`
       dei.add(c.corsoId)
     }
     if (!nome) return 'Ogni corso vuole un nome'
     if (nome.length > 80) return `Il nome di «${nome.slice(0, 20)}…» è troppo lungo`
     if (visti.has(nomeCorso(nome))) return `«${nome}» c’è due volte: le ricevute non saprebbero quale prendere`
     visti.add(nomeCorso(nome))
-    if (!c.prezzi.length) return `«${nome}» non ha prezzi`
-    if (c.prezzi.length > LIMITI.prezzi) return `«${nome}» ha troppe righe di prezzi: al massimo ${LIMITI.prezzi}`
+    if (!c.prezzi.length) return `«${nome}» non ha contributi`
+    if (c.prezzi.length > LIMITI.prezzi) return `«${nome}» ha troppe righe di contributi: al massimo ${LIMITI.prezzi}`
     if (c.orari.length > LIMITI.orari) return `«${nome}» ha troppi orari: al massimo ${LIMITI.orari}`
     if (c.natiDal !== undefined && c.natiAl !== undefined && c.natiDal > c.natiAl) return `Gli anni di nascita di «${nome}» sono al contrario: in NATI DAL va l’anno più vecchio`
     for (const p of c.prezzi) {
-      if (p.saldo === undefined && p.annuale === undefined && p.trimestre === undefined) return `Una riga di «${nome}» non ha nessun prezzo`
-      for (const n of [p.saldo, p.annuale, p.trimestre]) if (n !== undefined && !(n >= 0 && n <= LIMITI.prezzo)) return `Un prezzo di «${nome}» non va`
+      if (p.saldo === undefined && p.annuale === undefined && p.trimestre === undefined) return `Una riga di «${nome}» non ha nessun contributo`
+      for (const n of [p.saldo, p.annuale, p.trimestre]) if (n !== undefined && !(n >= 0 && n <= LIMITI.prezzo)) return `Un contributo di «${nome}» non va`
     }
-    if (c.prezzi.length > 1 && c.prezzi.some((p) => !p.etichetta?.trim())) return `«${nome}» ha più righe di prezzi: ognuna vuole il suo nome (1 GIORNO, 2 GIORNI…)`
+    if (c.prezzi.length > 1 && c.prezzi.some((p) => !p.etichetta?.trim())) return `«${nome}» ha più righe di contributi: ognuna vuole il suo nome (1 GIORNO, 2 GIORNI…)`
   }
   for (const o of l.offerte) if (!o.titolo.trim() || !o.testo.trim()) return 'Ogni offerta vuole un titolo e un testo'
   return null

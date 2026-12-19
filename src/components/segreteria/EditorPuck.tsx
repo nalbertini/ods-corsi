@@ -317,7 +317,7 @@ function useDove(name: string): DovePorta | undefined {
 /** Il testo del pulsante: quello del modulo non si scrive, sul sito è sempre «Iscriviti». */
 function CampoTesto({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
   const dove = useDove(name)
-  if (dove === 'modulo') return <p className="sito-puck-nota">Sul sito si legge sempre «Iscriviti», giallo e per primo. Il prezzo scrivilo nella parte Testo.</p>
+  if (dove === 'modulo') return <p className="sito-puck-nota">Sul sito si legge sempre «Iscriviti», giallo e per primo. Il contributo scrivilo nella parte Testo.</p>
   return <FieldLabel label="Testo"><input className="sito-puck-campo" value={value} onChange={(e) => onChange(e.target.value)} /></FieldLabel>
 }
 

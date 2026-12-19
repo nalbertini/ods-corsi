@@ -61,11 +61,11 @@ e la coda del banco. Il filtro, e
   Un annuale pagato in parte si legge come «andava chiuso entro il 31
   dicembre, mancano ancora X» dal 1° gennaio; prima dice solo quanto manca e
   fino a quando.
-- **Corsi con un prezzo mancante**: i corsi attivi senza la voce nel
-  [listino](listino.md), o senza il prezzo dell'annuale o del trimestre. Nel
-  modulo d'iscrizione, chi li sceglie trova il prezzo da confermare. Sotto
+- **Corsi con un contributo mancante**: i corsi attivi senza la voce nel
+  [listino](listino.md), o senza il contributo dell'annuale o del trimestre. Nel
+  modulo d'iscrizione, chi li sceglie trova il contributo da confermare. Sotto
   c'è cosa manca a chi; **Vedi tutti** apre il listino, e lì
-  **Va bene senza prezzo** toglie un corso anche da qui.
+  **Va bene senza contributo** toglie un corso anche da qui.
 - **Certificati da archiviare** (file caricati prima della nuova gestione: si
   aprono dalla scheda come gli altri e si cancellano da soli) e **richieste
   con documenti da stampare** (il documento d'identità arrivato col modulo):
@@ -76,7 +76,7 @@ Le righe sono in ordine di quanto premono. Prima, col numero **rosso**,
 quello che è già un guaio: lezioni senza appello, chi non ha il certificato
 (o ha passato il termine per portarlo) o la quota. Poi, col numero **giallo**, quello che
 aspetta una risposta o scade fra poco: richieste, presenze da confermare,
-certificati in scadenza, chi sta per compiere 6 anni, i corsi con un prezzo mancante. Le stampe stanno in una riga sola, **QUANDO C'È UN
+certificati in scadenza, chi sta per compiere 6 anni, i corsi con un contributo mancante. Le stampe stanno in una riga sola, **QUANDO C'È UN
 MOMENTO** (i tasti **Vedi quali**). I numeri del menu sono gialli per la stessa ragione.
 
 Sotto, in una riga, **A POSTO** dice quello in cui non c'è niente da fare.

@@ -46,7 +46,7 @@ const VOLUTI = {
   arrivo: ['Iscritto compie 6 anni senza certificato', 'Iscritti compiono 6 anni senza certificato'],
   pagare: ['Iscritto da pagare', 'Iscritti da pagare'],
   corsi: ['Iscritto con un corso scaduto', 'Iscritti con un corso scaduto'],
-  listino: ['Corso con un prezzo mancante', 'Corsi con un prezzo mancante'],
+  listino: ['Corso con un contributo mancante', 'Corsi con un contributo mancante'],
   'file-di-prima': ['Certificato da archiviare', 'Certificati da archiviare'],
   'documenti-stampa': ['Richiesta con documenti da stampare', 'Richieste con documenti da stampare'],
 }
@@ -289,14 +289,14 @@ console.log(' richieste online')
 console.log(' listino')
 {
   const v = f('chiListino')([
-    { id: 'z', nome: 'Zumba', frase: 'senza prezzo nel listino' },
-    { id: 'e', nome: 'Èdera', frase: 'manca il prezzo del trimestre' },
-    { id: 'j', nome: 'Judo', frase: 'manca il prezzo dell’annuale e del trimestre' },
+    { id: 'z', nome: 'Zumba', frase: 'senza contributo nel listino' },
+    { id: 'e', nome: 'Èdera', frase: 'manca il contributo del trimestre' },
+    { id: 'j', nome: 'Judo', frase: 'manca il contributo dell’annuale e del trimestre' },
   ])
   ok('id e nome del corso, la frase come perché, in ordine alfabetico (collazione italiana)', Array.isArray(v) ? v.map((x) => [x.id, x.nome, x.perche]) : v, [
-    ['e', 'Èdera', 'manca il prezzo del trimestre'],
-    ['j', 'Judo', 'manca il prezzo dell’annuale e del trimestre'],
-    ['z', 'Zumba', 'senza prezzo nel listino'],
+    ['e', 'Èdera', 'manca il contributo del trimestre'],
+    ['j', 'Judo', 'manca il contributo dell’annuale e del trimestre'],
+    ['z', 'Zumba', 'senza contributo nel listino'],
   ])
 }
 

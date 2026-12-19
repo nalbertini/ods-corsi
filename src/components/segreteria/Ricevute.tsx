@@ -613,7 +613,7 @@ function daBozze(voci: Bozza[], data: string, metodo: string): VoceRicevuta[] | 
   for (const b of voci) {
     const nome = b.descrizione.trim() || 'una voce'
     const prezzo = centesimi(b.prezzo)
-    if (prezzo === null) return `Il prezzo di «${nome}» non si capisce`
+    if (prezzo === null) return `L’importo di «${nome}» non si capisce`
     const pagato = b.pagato.trim() ? centesimi(b.pagato) : 0
     if (pagato === null) return `Il pagato di «${nome}» non si capisce`
     const quantita = Number(b.quantita)
@@ -1030,7 +1030,7 @@ export function NuovaRicevuta({
               <Campo id={`rv-q-${b.chiave}`} etichetta="Q">
                 <input id={`rv-q-${b.chiave}`} className="sg-campo num" inputMode="numeric" value={b.quantita} onChange={(e) => cambia(b.chiave, { quantita: e.target.value.replace(/\D/g, '') })} />
               </Campo>
-              <Campo id={`rv-p-${b.chiave}`} etichetta="PREZZO €">
+              <Campo id={`rv-p-${b.chiave}`} etichetta="IMPORTO €">
                 <input id={`rv-p-${b.chiave}`} className="sg-campo num" inputMode="decimal" value={b.prezzo} onChange={(e) => cambia(b.chiave, { prezzo: e.target.value })} />
               </Campo>
               <Campo id={`rv-dal-${b.chiave}`} etichetta="VALE DAL">
@@ -1105,7 +1105,7 @@ export function NuovaRicevuta({
               {dove.scontato
                 ? `Sconto famiglia: l’ha già avuto ${dove.chi}, su ${dove.corso}.`
                 : dove.chi === chi
-                  ? `Sconto famiglia: va su questa persona, che ha più corsi (${dove.corso}): ${percento}% sul totale dei corsi, da scrivere a mano nei prezzi.`
+                  ? `Sconto famiglia: va su questa persona, che ha più corsi (${dove.corso}): ${percento}% sul totale dei corsi, da scrivere a mano negli importi.`
                   : `Sconto famiglia: va sull’annuale che costa meno nel nucleo, ${dove.corso} di ${dove.chi}, già pagato.`}
             </span>
           )

@@ -232,7 +232,7 @@ export const PIU_CORSI = 660
 export const OFFERTE: Array<{ titolo: string; testo: string }> = [
   {
     titolo: 'SCONTO FAMIGLIA',
-    testo: 'L’abbonamento annuale con il costo minore ha il 20% di sconto (esclusa la quota associativa).',
+    testo: 'Il contributo annuale più basso ha il 20% di sconto (esclusa la quota associativa).',
   },
   {
     titolo: 'PIÙ CORSI',

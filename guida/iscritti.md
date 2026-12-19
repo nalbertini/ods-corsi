@@ -123,7 +123,7 @@ Chi ha un nucleo cambia persona toccando il proprio **nome** nel saluto
   formula (**ANNUALE** o **TRIMESTRE**), la cifra e **PAGA … € CON SATISPAY**. La
   cifra è quella del listino, la calcola l'app; per chi ha finito il trimestre è
   lo stesso trimestre di prima. Se per quel corso c'è uno sconto o più corsi
-  insieme, il riquadro dice **PIÙ CORSI**: il prezzo lo fa la segreteria, chiedi
+  insieme, il riquadro dice **PIÙ CORSI**: il contributo lo fa la segreteria, chiedi
   lì o paga in palestra. Tornato da Satispay vedi **PAGATO**, e la segreteria
   prepara la ricevuta. Un corso pagato non si offre più, come lo vede la segreteria: anche se
   la ricevuta o il bonifico lo chiamano col nome del listino («Annuale Fitness 2 giorni») o
