@@ -30,6 +30,8 @@ export interface VoceContabile {
   /** Le due voci degli incassi degli iscritti: non si cambiano. */
   diSistema: boolean
   attiva: boolean
+  /** Un costo che torna ogni mese (affitto, utenze, compensi): lo conta la proiezione in BILANCIO. */
+  fissa?: boolean
 }
 
 /** Un movimento scritto a mano. Un giroconto non ha voce e ha una seconda cassa. */

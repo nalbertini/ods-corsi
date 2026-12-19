@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Saira+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; -webkit-font-smoothing: antialiased; }
+  </style>
+</helmet>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 130px 110px; gap: 10px; align-items: center; width: 100%; padding: 8px 14px; border-bottom: {{bordoSotto}}; background: {{fondo}}; box-shadow: {{barra}}; color: {{c.text}}; font-family: {{corpo}}">
+  <span style="display: flex; flex-direction: column; font-size: 15px; font-weight: {{pesoNome}}">{{nome}}<span style="display: {{mostraNota}}; font-size: 13px; color: {{c.dim}}; font-weight: 400">{{nota}}</span></span>
+  <span style="font-family: {{cond}}; font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; text-align: right">{{valore}}</span>
+  <span style="font-family: {{cond}}; font-variant-numeric: tabular-nums; font-size: 15px; text-align: right; color: {{c.dim}}">{{terzo}}</span>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"nome":{"editor":"text","default":"Gennaio 2027"},"nota":{"editor":"text","default":""},"valore":{"editor":"text","default":"4.370,00 €"},"terzo":{"editor":"text","default":"38"},"variante":{"editor":"enum","options":["normale","totale","daclassificare"],"default":"normale"},"$preview":{"width":560,"height":48}}'>
+// Riproduzione 1:1 di `Riga` di src/components/segreteria/Proiezione.tsx con .sg-riga-proiezione di src/segreteria.css:
+// tre colonne `minmax(0,1fr) 130px 110px` a tutte le misure (niente a capo sotto 780px), gap 10px, padding 8px 14px, filo
+// `line-soft` sotto. Nome 15px (600; 700 nelle varianti totale e daclassificare) con la nota sotto (13px `dim`); «valore» .num
+// 15px 700, «terzo» .num 15px `dim` (persone, «come in» o la media al mese). Varianti come RigaBilancio: totale (filo 2px e
+// fondo) e daclassificare (barra gialla a sinistra, la riga «Già scaduti»). La testata si fa con TestataTabella e la stessa griglia.
+const T = {
+  sito: { surface: '#ffffff', line: '#cfe6f4', text: '#0d2a3d', dim: '#46606f', gialloTesto: '#8f6a00', pagina: '#eef5fa' },
+};
+const COND = "'Saira Condensed', 'Helvetica Neue', Arial, sans-serif";
+const CORPO = "Barlow, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const c = T.sito;
+    const totale = p.variante === 'totale';
+    const sospesa = p.variante === 'daclassificare';
+    const nota = p.nota ?? '';
+    return {
+      c, cond: COND, corpo: CORPO,
+      nome: p.nome ?? '', nota, mostraNota: nota ? 'block' : 'none',
+      valore: p.valore ?? '', terzo: p.terzo ?? '',
+      pesoNome: totale || sospesa ? 700 : 600,
+      bordoSotto: (totale ? '2px' : '1px') + ' solid ' + c.line,
+      fondo: totale ? c.pagina : 'transparent',
+      barra: sospesa ? 'inset 4px 0 0 ' + c.gialloTesto : 'none',
+    };
+  }
+}
+</script>
+</body>
+</html>

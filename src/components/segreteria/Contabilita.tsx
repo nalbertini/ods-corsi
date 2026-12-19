@@ -112,7 +112,7 @@ type Avvisa = ReturnType<typeof useAvviso>['avvisa']
  * degli iscritti sono nell'elenco ma non si scrivono qui: si ricavano da
  * ricevute e pagamenti, e si correggono in PAGAMENTI.
  */
-export function Contabilita({ d, movimento, onPersona, onImportazioni }: { d: DatiSegreteria; movimento?: string; onPersona?: (personaId: string) => void; onImportazioni?: () => void }) {
+export function Contabilita({ d, movimento, onPersona, onImportazioni, conSegreteria }: { d: DatiSegreteria; movimento?: string; onPersona?: (personaId: string) => void; onImportazioni?: () => void; /** Obbligatorio: senza, il tasto «Proiezione» sparirebbe in silenzio. */ conSegreteria: boolean }) {
   const [scheda, setScheda] = useState<Scheda>('movimenti')
   const casse = useCarica(() => d.casse(), [d])
   const voci = useCarica(() => d.voci(), [d])
@@ -199,7 +199,7 @@ export function Contabilita({ d, movimento, onPersona, onImportazioni }: { d: Da
       {pronto && (
         <>
           <div hidden={scheda !== 'movimenti'}><Movimenti d={d} azioni={scheda === 'movimenti' ? azioni : null} casse={casse.dato ?? []} voci={voci.dato ?? []} chiusure={dateChiusure} righe={elenco} fai={fai} avvisa={avvisa} onCambiato={rileggi} movimento={movimento} apriRiga={apri} onPersona={onPersona} manuali={manuali.dato ?? []} diretti={incassi.dato?.diretti ?? []} ricevute={incassi.dato?.ricevute ?? []} /></div>
-          <div hidden={scheda !== 'bilancio'}><Bilancio d={d} casse={casse.dato ?? []} righe={elenco} oggi={oggiARoma()} fai={fai} /></div>
+          <div hidden={scheda !== 'bilancio'}><Bilancio d={d} casse={casse.dato ?? []} righe={elenco} voci={voci.dato ?? []} oggi={oggiARoma()} fai={fai} conSegreteria={conSegreteria} onVoci={() => setScheda('voci')} /></div>
           <div hidden={scheda !== 'voci'}><Voci d={d} voci={voci.dato ?? []} chiusure={dateChiusure} righe={elenco} fai={fai} onCambiato={rileggi} /></div>
           <div hidden={scheda !== 'casse'}><Casse d={d} casse={casse.dato ?? []} chiusure={dateChiusure} guaioChiusure={chiusure.guaio ?? undefined} righe={elenco} fai={fai} onCambiato={rileggi} onApri={(id) => { setApri({ id }); setScheda('movimenti') }} onImportazioni={onImportazioni} /></div>
         </>
@@ -1291,7 +1291,7 @@ function Voci({ d, voci, chiusure, righe, fai, onCambiato }: { d: DatiSegreteria
         {colonna('uscita', 'VOCI DI USCITA')}
       </div>
       <span className="sg-sotto">
-        Ogni voce è solo di entrata o solo di uscita. Una voce usata non si cancella: si disattiva, resta sui movimenti vecchi e non si offre per i nuovi. Quelle di sistema (gli incassi degli iscritti e la differenza della chiusura di cassa) non si cambiano. Non c’è «Varie»: se la crei, non farci finire spese diverse.
+        Ogni voce è solo di entrata o solo di uscita. Una voce usata non si cancella: si disattiva, resta sui movimenti vecchi e non si offre per i nuovi. Quelle di sistema (gli incassi degli iscritti e la differenza della chiusura di cassa) non si cambiano. «Costo fisso» vuol dire che torna ogni mese, come affitto, utenze e compensi: la proiezione in BILANCIO conta solo queste. Non c’è «Varie»: se la crei, non farci finire spese diverse.
       </span>
     </div>
   )
@@ -1312,7 +1312,13 @@ function ColonnaVoci({ d, tipo, titolo, voci, usate, fai, onCambiato }: { d: Dat
             {v.diSistema && <span style={{ marginLeft: 8 }}><SegnoStato tono="nota" parola="Sistema" /></span>}
             {!v.attiva && <span style={{ marginLeft: 8 }}><SegnoStato tono="spento" parola="Non in uso" /></span>}
           </span>
-          <span style={{ fontSize: 13, color: 'var(--dim)' }}>{v.diSistema ? (v.nome === VOCE_DIFFERENZA ? 'scritta dalla chiusura di cassa' : 'incassi degli iscritti') : usate(v) ? `${usate(v)} ${usate(v) === 1 ? 'movimento' : 'movimenti'}` : 'mai usata'}</span>
+          <span style={{ fontSize: 13, color: 'var(--dim)' }}>{v.diSistema ? (v.nome === VOCE_DIFFERENZA ? 'scritta dalla chiusura di cassa' : v.tipo === 'uscita' ? 'pagamenti degli istruttori' : 'incassi degli iscritti') : usate(v) ? `${usate(v)} ${usate(v) === 1 ? 'movimento' : 'movimenti'}` : 'mai usata'}</span>
+          {tipo === 'uscita' && v.nome !== VOCE_DIFFERENZA && (
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 6px', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}>
+              <input type="checkbox" checked={!!v.fissa} onChange={(e) => void fai(() => d.fissaVoce(v.id, e.target.checked), e.target.checked ? 'Ora è un costo fisso' : 'Non è più un costo fisso', onCambiato)} />
+              Costo fisso
+            </label>
+          )}
           {!v.diSistema && (
             <button
               type="button"

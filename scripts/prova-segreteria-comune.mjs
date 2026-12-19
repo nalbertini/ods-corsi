@@ -59,6 +59,19 @@ const giro = Date.now().toString(36)
 const oggi = new Date().toLocaleDateString('sv-SE')
 
 const casi = {
+  async 'una voce di uscita si segna costo fisso, una di entrata no'(s) {
+    const errore = (p) => p.then(() => 'nessun errore', (e) => e.message)
+    const uscita = await s.salvaVoce({ nome: `Affitto ${giro}`, tipo: 'uscita' })
+    const entrata = await s.salvaVoce({ nome: `Donazioni ${giro}`, tipo: 'entrata' })
+    const fissa = async (id) => (await s.voci()).find((v) => v.id === id)?.fissa === true
+    ok('una voce nuova non è fissa', await fissa(uscita), false)
+    await s.fissaVoce(uscita, true)
+    ok('segnata, voci() la legge fissa', await fissa(uscita), true)
+    await s.fissaVoce(uscita, false)
+    ok('tolto il segno, non è più fissa', await fissa(uscita), false)
+    ok('una voce di entrata no', await errore(s.fissaVoce(entrata, true)), 'Solo le voci di uscita sono costi fissi')
+    ok('una voce che non c’è', await errore(s.fissaVoce('00000000-0000-4000-8000-000000000000', true)), 'La voce non c’è')
+  },
   async 'un corso nuovo c’è, e archiviato non è più attivo'(s) {
     const sala = await s.salvaSala({ nome: `Tatami ${giro}`, capienza: 20 })
     const id = await s.salvaCorso({ nome: `Judo ${giro}`, salaId: sala, istruttori: [], capienza: 12 })

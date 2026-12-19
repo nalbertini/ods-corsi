@@ -1838,6 +1838,15 @@ export function creaSegreteriaProva(): DatiSegreteria {
       salva()
     },
 
+    // Come imposta_voce_fissa di 171-voci-fisse.sql: anche le voci di sistema, solo quelle di uscita.
+    async fissaVoce(id, fissa) {
+      const voce = contabilita().voci.find((v) => v.id === id)
+      if (!voce) throw new Error('La voce non c’è')
+      if (voce.tipo !== 'uscita' && fissa) throw new Error('Solo le voci di uscita sono costi fissi')
+      a().voci = contabilita().voci.map((v) => (v.id === id ? { ...v, fissa } : v))
+      salva()
+    },
+
     async salvaSaldoCassa(id, saldo, dal) {
       if (!contabilita().casse.some((c) => c.id === id)) throw new Error('La cassa non c’è')
       const manuali = righeMovimenti([], contabilita().movimenti, contabilita().voci)

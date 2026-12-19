@@ -891,6 +891,8 @@ export interface DatiSegreteria {
   rinominaVoce(id: string, nome: string): Promise<void>
   /** Una voce usata non si cancella: si disattiva e non si offre più per i movimenti nuovi. */
   attivaVoce(id: string, attiva: boolean): Promise<void>
+  /** Il segno «costo fisso» di una voce di uscita (`171-voci-fisse.sql`). */
+  fissaVoce(id: string, fissa: boolean): Promise<void>
   salvaSaldoCassa(id: string, saldo: number, dal?: string): Promise<void>
   registraMovimento(d: Omit<DatiMovimento, 'tipo'> & { tipo: 'entrata' | 'uscita' }): Promise<string>
   registraGiroconto(d: DatiGiroconto): Promise<string>

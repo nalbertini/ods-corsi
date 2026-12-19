@@ -83,6 +83,8 @@ prova tiene stanno in «Scoperti», in fondo.
 | Movimento da classificare: voce (anche dall'importo) e persona proposte | amministrazione (conferma), segreteria | persona o voce sbagliata scritta con un clic | `prova:suggerimento-movimento`, `prova:abbina-movimenti`, `prova:importa-banca`, `abbina-movimenti.sql` | sì, da fare |
 | Filtro «Pagato nel vecchio programma» | segreteria | segnato pagato per un incasso non suo | `prova:pagato-prima`, `prova:filtri-iscritti`, `pagato-vecchio-programma.sql` | sì |
 | Bilancio di un anno | amministrazione | movimento contato in due anni o in nessuno | `prova:bilancio` | sì |
+| Proiezione di BILANCIO (incassi a trimestre e costi fissi) | segreteria (legge le quote), amministrazione | incasso o costo atteso sbagliato, quota letta a chi non deve | `prova:proiezione`, `prova:bilancio`, `prova:contabilita` | sì, da fare |
+| Segno «costo fisso» sulle voci | amministrazione | costo che torna ogni mese non contato, o segnato su un'entrata | `voci-fisse.sql` | sì, da fare |
 | Fatture dalla chat con Claude | amministrazione | movimento doppio o mai scritto, dati personali verso Claude | `prova:mcp`, `movimenti-dalla-chat.sql`, `contabilita.sql` | sì |
 | Conti letti dalla chat con Claude | amministrazione | totale diverso da BILANCIO, nomi verso Claude | `prova:mcp`, `prova:bilancio`, `prova:contabilita`, `prova:segreteria`, `claude-dalla-porta.sql` | sì |
 | Segreteria dalla chat con Claude (spenta) | segreteria | dati di un minore verso Claude | `prova:mcp`, `prova:frequenza`, `prova:segreteria`, `prova:certificati`, `75-chat-segreteria.sql`, `finto-supabase.sql` | sì, quando si accende |
@@ -328,6 +330,10 @@ quando arriva la prova.
 - Errore di pagina (appello): i tasti RICARICA e PROVA A MANDARLE (`SchermataErrore.tsx`) non hanno prova. Se RICARICA ricarica senza aver mandato, o senza ricontrollare la memoria, nessuna prova cade. DA FARE.
 - Errore di pagina (appello): il tetto di 3 secondi di `mandaTutto` non cade se lo si toglie: il server muto di `prova-errore.mjs` non esercita quel caso. DA FARE.
 - Appello: gli avvisi della spia (`avvisiCoda`, `avvisoPerChiRientra`) hanno prova come testi. Del collegamento in `Sala.tsx`, `Tablet.tsx`, `Porta.tsx` si prova solo la chiave React (`prova-coda.mjs` 37): il resto a mano.
+- Proiezione in BILANCIO: il tasto «Proiezione» (`Bilancio.tsx`) dipende da `conSegreteria`, col default `false` in `Contabilita.tsx`. Nessuna prova dice quando compare. DA FARE in `prova-segreteria.mjs`.
+- Proiezione in BILANCIO: `Proiezione.tsx` (tabella e cifre) sta nel `.tsx`; le regole in `src/lib/proiezione.ts` sono provate. Solo collaudo a mano.
+- Segno «costo fisso»: `fissaVoce` e la lettura di `fissa` in `voci()` (`segreteriaSupabase.ts`, `segreteriaProva.ts`) non hanno prova. Se la lettura cade, la proiezione va a zero. DA FARE.
+- Segno «costo fisso»: `voci-fisse.sql` non prova che `authenticated` non possa scrivere `fissa` con un UPDATE diretto (oggi è negato dai grant di `59-contabilita.sql`). DA FARE.
 - Appello, account: «Uscire adesso?» (`testoUscita` in `AvvisoUscita.tsx`) e il segno «presenze di un altro» in `Tablet.tsx` stanno nel `.tsx`: le frasi sono provate, il collegamento no. Solo collaudo a mano.
 
 ## Come si aggiorna

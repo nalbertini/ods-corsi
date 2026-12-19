@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { anniDelBilancio, bilancioAnno, csvBilancio, differenza, esito, fraseBilancio, importoConMeno, nomeFileBilancio, testoConfronto } from '../../lib/bilancio'
-import type { Cassa, RigaMovimento } from '../../lib/contabilita'
+import type { Cassa, RigaMovimento, VoceContabile } from '../../lib/contabilita'
 import type { DatiSegreteria } from '../../lib/segreteria'
 import { dataRicevuta } from '../../lib/ricevute'
 import { scaricaCsv, suCarta, type useAvviso } from './comune'
 import { Numero } from './Presenze'
+import { Proiezione } from './Proiezione'
 
 type Fai = ReturnType<typeof useAvviso>['fai']
 
@@ -19,7 +20,8 @@ const ANNI_IN_CHIP = 5
  * movimenti (`lib/bilancio.ts`). Sola lettura: non scrive niente e non blocca niente. Un anno
  * vecchio può cambiare solo se si annulla qualcosa dopo: per questo c'è la data di calcolo.
  */
-export function Bilancio({ d, casse, righe, oggi, fai }: { d: DatiSegreteria; casse: Cassa[]; righe: RigaMovimento[]; oggi: string; fai: Fai }) {
+export function Bilancio({ d, casse, righe, voci, oggi, fai, conSegreteria, onVoci }: { d: DatiSegreteria; casse: Cassa[]; righe: RigaMovimento[]; voci: VoceContabile[]; oggi: string; fai: Fai; conSegreteria: boolean; onVoci: () => void }) {
+  const [proiezione, setProiezione] = useState(false)
   const anni = anniDelBilancio(righe, oggi)
   const [scelto, setScelto] = useState(anni[anni.length - 1])
   // Se l'elenco cambia e l'anno scelto non c'è più tra quelli offerti, si torna all'ultimo.
@@ -52,7 +54,10 @@ export function Bilancio({ d, casse, righe, oggi, fai }: { d: DatiSegreteria; ca
             </select>
           </>
         )}
+        {/* Servono le persone: la vede solo chi ha anche la segreteria. */}
+        {conSegreteria && <button type="button" className="sg-btn sg-btn-linea" style={{ marginLeft: 'auto' }} onClick={() => setProiezione(true)}>Proiezione</button>}
       </div>
+      {proiezione && <Proiezione d={d} righe={righe} voci={voci} oggi={oggi} onVoci={() => { setProiezione(false); onVoci() }} onChiudi={() => setProiezione(false)} />}
 
       <div className="stack" style={{ gap: 4 }}>
         <h2 className="ob" style={{ margin: 0, fontSize: 26 }}>Bilancio {anno}{b.parziale && <span className="num sg-tag" style={{ marginLeft: 12, verticalAlign: 'middle' }}>PARZIALE</span>}</h2>
