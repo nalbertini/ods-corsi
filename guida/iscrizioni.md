@@ -43,8 +43,8 @@ ordine.
    [listino](segreteria/listino.md)), lo sconto famiglia e il costo di più
    corsi, come si paga in una riga (Satispay, bonifico o contanti, nella
    richiesta) e il tasto **QUOTE E PAGAMENTO**.
-4. **Non sai ancora quale corso? Hai un dubbio?** Un riquadro solo: le
-   **prove**, una lezione (3 €) o una settimana (10 €), indirizzo e telefono,
+4. **Non sai ancora quale corso? Hai un dubbio?** Un riquadro solo: la
+   **prova**, una settimana (10 €), indirizzo e telefono,
    e i tasti **CHIAMA** e **MAPPA**.
 5. **COMPILA LA RICHIESTA**, una volta sola, in fondo. Sotto, che la richiesta
    non è ancora l'iscrizione e non si salva a metà (se esci, ricominci), e il
