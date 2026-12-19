@@ -40,6 +40,11 @@
   Cambiata il 24 ottobre 2026, ancora da far approvare: i due conteggi
   del modulo (aperto, inviato) con GoatCounter, senza cookie
   (src/lib/contaIscrizione.ts). Data nuova in cima.
+  Cambiata il 19 dicembre 2026, ancora da far approvare, dopo la review
+  normativa (docs/qa/review-normativa-2026-12.md): Satispay e PayPal per i
+  pagamenti online (supabase/functions/satispay, paypal), il backup cifrato su
+  GitHub (.github/workflows/backup.yml, 90 giorni), il Registro nazionale
+  delle attività sportive e le federazioni come titolari autonomi.
 
   I fatti che il testo dà per certi vengono dall'app com'è oggi: se l'app
   cambia (un dato in più nel modulo, un altro posto dove pubblicarla), va
@@ -73,7 +78,7 @@
 <body>
 <main>
   <h1>Informativa privacy: iscrizioni e corsi</h1>
-  <p class="sotto">Officine dello Sport, Collegno · ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR) · 24 ottobre 2026</p>
+  <p class="sotto">Officine dello Sport, Collegno · ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR) · 19 dicembre 2026</p>
 
   <p>Questa informativa spiega come trattiamo i dati di chi si iscrive ai corsi, dei genitori di chi è minorenne e di chi li frequenta: cosa raccogliamo, perché, per quanto tempo, chi li vede e come si esercitano i propri diritti. Riguarda il modulo di iscrizione, l'app dei corsi e il registro delle presenze. Per la sola navigazione del sito vale la <a href="https://officinedellosport.framer.website/privacy-policy---ok-2">privacy policy del sito</a>.</p>
 
@@ -104,6 +109,9 @@
     <tr><td>Tesserare l'atleta alla federazione (FIJLKAM e/o FIPE)</td><td>La richiesta fatta nel modulo di autorizzazioni firmato (art. 6.1.b)</td></tr>
     <tr><td>Conservare il certificato medico e sapere quando scade</td><td>L'obbligo di legge di avere il certificato per l'attività sportiva (art. 6.1.c e art. 9.2.b)</td></tr>
     <tr><td>Tenere il registro delle presenze e organizzare le lezioni</td><td>L'esecuzione del rapporto associativo (art. 6.1.b) e il legittimo interesse a sapere chi è in palestra (art. 6.1.f)</td></tr>
+    <tr><td>Incassare la quota online, con Satispay o con la carta (PayPal), se lo scegli</td><td>L'esecuzione del rapporto associativo (art. 6.1.b)</td></tr>
+    <tr><td>Iscrivere l'atleta al Registro nazionale delle attività sportive dilettantistiche, tramite la federazione</td><td>L'obbligo di legge per le associazioni sportive (D.Lgs. 39/2021, art. 6.1.c)</td></tr>
+    <tr><td>Tenere una copia di sicurezza del database, per non perdere i dati</td><td>Il legittimo interesse a proteggere i dati (art. 6.1.f)</td></tr>
     <tr><td>Conservare le ricevute e i documenti contabili</td><td>Gli obblighi di legge (art. 6.1.c)</td></tr>
     <tr><td>Mandare la ricevuta per email all'indirizzo email della persona, con il PDF allegato</td><td>Il rapporto associativo, cioè dare la ricevuta di quanto pagato (art. 6.1.b)</td></tr>
     <tr><td>Proteggere l'app e i dati da accessi non autorizzati</td><td>Il legittimo interesse (art. 6.1.f)</td></tr>
@@ -121,6 +129,7 @@
     <tr><td>La copia del documento d'identità, su carta</td><td>Fino al tesseramento, e comunque non oltre la fine della stagione</td></tr>
     <tr><td>Le ricevute di pagamento</td><td>10 anni, come le scritture contabili</td></tr>
     <tr><td>A quale indirizzo e quando è partita una ricevuta per email</td><td>Come la ricevuta: 10 anni, anche se la scheda dell'iscritto viene cancellata prima</td></tr>
+    <tr><td>Le copie di sicurezza del database</td><td>90 giorni, poi si cancellano da sole</td></tr>
     <tr><td>Una richiesta rifiutata, con i suoi file</td><td>Si cancella entro 30 giorni</td></tr>
     <tr><td>Da quale link si è arrivati e come ci si è conosciuti</td><td>Come la richiesta, e si cancellano con lei. Restano solo i conteggi (quante richieste da ogni link e da ogni risposta, per giorno, corso e come sono andate), senza nome né altri dati personali: le richieste eliminate da nuove, come lo spam, non contano; quelle accolte o rifiutate sì</td></tr>
   </table>
@@ -131,14 +140,15 @@
     <li><strong>Chi frequenta i corsi</strong>, nell'area personale, vede solo i propri dati e quelli delle persone del proprio nucleo familiare, mai quelli di altri; una persona del nucleo che ha un accesso suo vede i propri e basta. Non vede il file del certificato né le note della segreteria.</li>
     <li><strong>Gli istruttori</strong> vedono gli iscritti e le presenze, per fare l'appello; le richieste di iscrizione, i documenti, il certificato medico e i pagamenti no.</li>
     <li><strong>Il tablet della sala</strong> mostra solo il nome e l'iniziale del cognome di chi è iscritto alle lezioni di quella sala.</li>
-    <li><strong>La federazione</strong> (FIJLKAM e/o FIPE) riceve i dati necessari al tesseramento.</li>
-    <li><strong>I fornitori tecnici</strong>, che trattano i dati per nostro conto come responsabili del trattamento (art. 28): Supabase, che conserva il database e i file su server a Stoccolma, in Svezia, nell'Unione Europea; GitHub (GitHub Pages), che pubblica l'app, cioè le pagine che si aprono nel browser; Register.it, in Italia, che gestisce la posta della palestra da cui partono le ricevute per email. Se scegli di entrare con Google, Google Ireland Limited gestisce soltanto quell'accesso, per tua scelta, e non riceve i dati dell'app.</li>
+    <li><strong>La federazione</strong> (FIJLKAM e/o FIPE) riceve i dati necessari al tesseramento e li tratta come titolare autonomo, con la sua informativa. Tramite la federazione, i dati del tesseramento arrivano al <strong>Registro nazionale delle attività sportive dilettantistiche</strong> del Dipartimento per lo Sport, come chiede la legge.</li>
+    <li><strong>Satispay e PayPal</strong>, se scegli di pagare online: Satispay Europe S.A. e PayPal (Europe) S.à r.l. et Cie, S.C.A., in Lussemburgo, incassano il pagamento come titolari autonomi, con la loro informativa. Da noi ricevono solo l'importo e un codice di riferimento, senza il tuo nome; i dati della carta vanno direttamente a PayPal e noi non li vediamo.</li>
+    <li><strong>I fornitori tecnici</strong>, che trattano i dati per nostro conto come responsabili del trattamento (art. 28): Supabase, che conserva il database e i file su server a Stoccolma, in Svezia, nell'Unione Europea; GitHub, che pubblica l'app (GitHub Pages), cioè le pagine che si aprono nel browser, e conserva anche la copia di sicurezza settimanale del database, cifrata, che senza la chiave della palestra non si legge; Register.it, in Italia, gestisce la posta della palestra da cui partono le ricevute per email. Se scegli di entrare con Google, Google Ireland Limited gestisce soltanto quell'accesso, per tua scelta, e non riceve i dati dell'app.</li>
     <li><strong>WhatsApp</strong>: per ricordare la quota o il certificato medico, la segreteria può scrivere al numero di telefono che ci hai dato, su WhatsApp, dal telefono della palestra. Il messaggio dice solo il nome, cosa manca, la data e l'importo; lo manda la segreteria a mano, l'app non lo manda da sola. WhatsApp è un servizio di Meta: se non vuoi ricevere questi messaggi, dillo in segreteria e ti avviseremo in altro modo.</li>
   </ul>
   <p>I dati non si vendono e non si diffondono. Per sapere da dove arrivano le richieste non usiamo servizi di terze parti: l'etichetta del link e la risposta stanno nella richiesta, nel nostro database.</p>
 
   <h2>Fuori dall'Unione Europea</h2>
-  <p>Il database e i file restano nell'Unione Europea. L'app si pubblica con GitHub Pages, un servizio di GitHub, Inc., che ha sede negli Stati Uniti: le pagine dell'app non contengono i dati degli iscritti, ma chi le apre passa dai suoi server, che vedono per esempio l'indirizzo IP. Il trasferimento avviene sulla base del Data Privacy Framework UE-USA, al quale GitHub aderisce (decisione di adeguatezza della Commissione Europea del 10 luglio 2023, art. 45 GDPR).</p>
+  <p>Il database e i file stanno nell'Unione Europea. Due cose passano da GitHub, Inc., che ha sede negli Stati Uniti: le pagine dell'app, che si pubblicano con GitHub Pages e non contengono i dati degli iscritti, ma chi le apre passa dai suoi server, che vedono per esempio l'indirizzo IP; e la copia di sicurezza settimanale del database, compresi i certificati medici caricati, cifrata prima di partire (AES-256) con una chiave che GitHub non ha, e tenuta 90 giorni. Il trasferimento avviene sulla base del Data Privacy Framework UE-USA, al quale GitHub aderisce (decisione di adeguatezza della Commissione Europea del 10 luglio 2023, art. 45 GDPR).</p>
 
   <h2>I diritti</h2>
   <p>Chiunque, e per un minore chi ne ha la responsabilità, può chiedere di vedere i propri dati e averne una copia, correggerli, cancellarli, limitarne l'uso, opporsi al trattamento o riceverli in un formato leggibile da un computer (artt. 15-22 GDPR). Basta scrivere a <a href="mailto:asdilcentrojudo@gmail.com">asdilcentrojudo@gmail.com</a>: rispondiamo entro un mese.</p>
