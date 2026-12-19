@@ -10,6 +10,16 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.264.1 — 19 dicembre 2026
+
+### Risolto
+
+- In ISCRITTI il documento d'identità di un minore è il suo, non quello del genitore
+
+### Modificato
+
+- La guida dice che per un minore la carta d'identità è la sua, dai 6 anni
+
 ## 0.264.0 — 19 dicembre 2026
 
 ### Novità
