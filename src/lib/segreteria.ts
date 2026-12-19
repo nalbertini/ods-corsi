@@ -163,7 +163,7 @@ export interface PersonaSeg {
   /** Anche quelle terminate: dicono da quando a quando. */
   iscrizioni: IscrizioneSeg[]
   certificato: CertificatoSeg
-  /** La copia del documento d'identità (per un minore, quello del genitore) è in segreteria, su carta. */
+  /** La copia del documento d'identità (anche per un minore è il suo, dai 6 anni) è in segreteria, su carta. */
   documento: boolean
   /** Pagato fuori dall'app: l'eccezione scritta a mano (vedi `pagamentoDi`). */
   pagamento: PagamentoSeg

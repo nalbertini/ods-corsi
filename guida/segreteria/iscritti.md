@@ -387,7 +387,7 @@ scheda è disattivata, nessuno.
   filtro la persona la mostra lo stesso: il file è sempre da archiviare. Si cancella
   da solo come gli altri, o con **Togli**.
 - **DOCUMENTO D'IDENTITÀ** — se la copia è in segreteria, su carta (per un
-  minore, quella del genitore): **IN SEGRETERIA** o **DA PORTARE**. **La copia è in segreteria** lo segna; **Non c'è più** la toglie senza
+  minore, la sua, dai 6 anni): **IN SEGRETERIA** o **DA PORTARE**. **La copia è in segreteria** lo segna; **Non c'è più** la toglie senza
   chiedere (si rimette col tasto). **Senza documento**, sotto «Altri filtri», mostra chi non ce
   l'ha ancora.
 - **La quota** — se ha pagato lo dicono le ricevute, e in alto **Da sistemare** (o, con tutto a posto, la riga verde):
