@@ -10,6 +10,14 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.263.2 — 19 dicembre 2026
+
+### Modificato
+
+- Quota associativa e contributo di frequenza al posto di prezzi e abbonamenti
+- Bump actions/upload-pages-artifact from 5.0.0 to 5.0.1
+- Bump actions/setup-node from 7.1.0 to 7.2.0
+
 ## 0.263.1 — 19 dicembre 2026
 
 ### Modificato
