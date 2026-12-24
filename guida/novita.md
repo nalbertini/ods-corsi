@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.265.1 — 24 dicembre 2026
+
+### Risolto
+
+- Chi ha pagato Judo agonisti non risulta più da pagare per gli altri corsi
+
 ## 0.265.0 — 19 dicembre 2026
 
 ### Novità
