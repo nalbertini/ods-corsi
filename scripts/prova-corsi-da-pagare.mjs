@@ -456,5 +456,37 @@ console.log('\n24. Judo agonisti: chi lo paga, annuale o trimestre, è coperto p
   ok('due corsi con un resto ciascuno restano due', unaVolta(sc([voce('Annuale Judo 3', '2026-09-01', '2027-06-30', { prezzo: 34000, pagato: 10000 }), voce('Annuale Pilates', '2026-09-01', '2027-06-30', { prezzo: 20000, pagato: 10000 })])), [['Judo 3', 24000], ['Pilates', 10000]])
 }
 
+console.log('\n25. Le rate dello stesso annuale su più ricevute si sommano')
+{
+  const FINE = '2027-06-30'
+  // [data della ricevuta, prezzo, pagato, altro]: una ricevuta con una voce sola.
+  const rate = (nome, ...righe) =>
+    righe.map(([data, prezzo, pagato, { dal = '2026-09-01', al = FINE, nome: suo = nome, ...extra } = {}]) => ricevuta([voce(suo, dal, al, { prezzo, pagato })], { data, ...extra }))
+  const conto = (r) => vociCorsiDi(r).map((v) => [v.mancano, v.totale])
+  const A = 'Annuale Judo 3'
+  ok('660,00 €: 330,00 € e poi 165,00 €, mancano 165,00 €', conto(rate(A, ['2026-09-16', 66000, 33000], ['2026-11-16', 66000, 16500])), [[16500, 66000]])
+  ok('tre rate uguali: pagato', conto(rate(A, ['2026-09-16', 66000, 22000], ['2026-10-16', 66000, 22000], ['2026-11-16', 66000, 22000])), [[0, 66000]])
+  ok('la seconda ricevuta col prezzo del solo resto, tutta pagata: pagato', conto(rate(A, ['2026-09-16', 39000, 19500], ['2026-11-16', 19500, 19500])), [[0, 39000]])
+  ok('la seconda col prezzo della sola rata: mancano 50,00 €, non è pagato', conto(rate(A, ['2026-09-16', 50000, 30000], ['2026-11-16', 15000, 15000])), [[5000, 50000]])
+  ok('le ricevute dalla più nuova: stesso conto', conto(rate(A, ['2026-11-16', 15000, 15000], ['2026-09-16', 50000, 30000])), [[5000, 50000]])
+  ok('maiuscole, sconto famiglia in coda e data d’inizio diversa: è lo stesso annuale', conto(rate(A, ['2026-09-16', 39000, 19500], ['2026-11-16', 19500, 19500, { nome: 'ANNUALE JUDO 3 · sconto famiglia 20% su 243,75 €', dal: '2026-11-16' }])), [[0, 39000]])
+  ok('pagato più del prezzo: non manca niente, mai sotto zero', conto(rate(A, ['2026-09-16', 50000, 40000], ['2026-11-16', 50000, 20000])), [[0, 50000]])
+  ok('l’anticipo della prima ricevuta conta', conto(rate(A, ['2026-09-16', 50000, 0, { anticipo: 15000 }], ['2026-11-16', 50000, 15000])), [[20000, 50000]])
+  const giaDato = ['2026-11-16', 66000, 16500, { anticipo: 33000 }]
+  ok('«già dato prima» sulla seconda è la rata della prima: non si conta due volte', conto(rate(A, ['2026-09-16', 66000, 33000], giaDato)), [[16500, 66000]])
+  ok('…nemmeno con le ricevute dalla più nuova', conto(rate(A, giaDato, ['2026-09-16', 66000, 33000])), [[16500, 66000]])
+  ok('…o fatte lo stesso giorno', conto(rate(A, giaDato, ['2026-11-16', 66000, 33000])), [[16500, 66000]])
+  ok('«già dato prima» più alto delle ricevute di prima: vale quello', conto(rate(A, ['2026-10-28', 50000, 15000, { anticipo: 15000 }], ['2026-12-10', 50000, 15000, { anticipo: 35000 }])), [[0, 50000]])
+  ok('una ricevuta annullata non si somma', conto(rate(A, ['2026-09-16', 66000, 33000], ['2026-11-16', 66000, 16500, { annullataIl: '2026-11-17' }])), [[33000, 66000]])
+  ok('due stagioni sono due annuali', conto(rate(A, ['2025-09-16', 50000, 50000, { al: '2026-06-30' }], ['2026-09-16', 50000, 10000])), [[0, 50000], [40000, 50000]])
+  ok('due corsi restano due', conto([...rate(A, ['2026-09-16', 50000, 10000]), ...rate('Annuale MGA', ['2026-09-16', 30000, 10000])]), [[40000, 50000], [20000, 30000]])
+  ok('due trimestri uguali non si sommano', conto(rate('Trimestre Judo 3', ['2026-09-16', 19000, 15000], ['2026-12-16', 19000, 4000])), [[4000, 19000], [15000, 19000]])
+  ok('senza la data di fine non si sa di quale stagione: non si sommano', conto(rate(A, ['2026-09-16', 50000, 10000, { al: null }], ['2026-11-16', 50000, 10000, { al: null }])), [[40000, 50000], [40000, 50000]])
+
+  const stato = (r, oggi = OGGI) => statoCorsi(persona({ ricevute: r }), corsi, listino, oggi)?.map((x) => [x.come, x.mancano ?? 0, x.entro ?? null])
+  const aCavallo = rate(A, ['2027-01-10', 50000, 15000], ['2026-09-16', 50000, 15000])
+  ok('lo stato del corso dice il resto vero, da chiudere entro l’anno della prima ricevuta', stato(aCavallo, '2027-01-12'), [['in_parte', 20000, '2026-12-31']])
+}
+
 console.log(guai ? `\n${guai} ${guai === 1 ? 'cosa non torna' : 'cose non tornano'}` : '\nTUTTO A POSTO')
 process.exit(guai ? 1 : 0)
