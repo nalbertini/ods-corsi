@@ -146,6 +146,10 @@ vengono prima i rossi, poi le scadenze più vicine.
 Chi ha pagato **Judo agonisti**, a trimestre o ad annuale, è a posto con tutti i suoi
 corsi fino a quella scadenza. Se l'annuale è pagato in parte, quel che manca si
 legge una volta sola, coi nomi dei corsi insieme.
+Se le rate dello stesso annuale sono su più ricevute, l'app le somma: conta il
+prezzo più alto fra quelli scritti e toglie tutto quel che è stato pagato. Un
+GIÀ DATO PRIMA che ripete le rate di prima non conta due volte. I trimestri
+non si sommano.
 
 La colonna **30 GIORNI** dice quanto è venuto ognuno nell'ultimo mese:
 `6/8` sono sei presenze su otto lezioni avute (i giustificati non contano),

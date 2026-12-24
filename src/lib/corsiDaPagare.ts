@@ -31,7 +31,7 @@ export interface VoceCorso {
  * altre voci e alla quota, che lo vedono solo in `conti(r).netto`.
  */
 export function vociCorsiDi(ricevute: Ricevuta[]): VoceCorso[] {
-  return ricevute
+  const rate = ricevute
     .filter((r) => !r.annullataIl)
     .flatMap((r) => {
       const resta = conti(r).netto
@@ -43,9 +43,34 @@ export function vociCorsiDi(ricevute: Ricevuta[]): VoceCorso[] {
           const dovuto = Math.max(0, v.quantita * v.prezzo - pagata)
           const dallAnticipo = eVoceAnnuale(v.descrizione) ? Math.min(anticipo, dovuto) : 0
           anticipo -= dallAnticipo
-          return { descrizione: v.descrizione, dal: v.dal, al: v.al, mancano: Math.min(dovuto - dallAnticipo, resta), totale: v.quantita * v.prezzo, data: r.data }
+          return { voce: { descrizione: v.descrizione, dal: v.dal, al: v.al, mancano: Math.min(dovuto - dallAnticipo, resta), totale: v.quantita * v.prezzo, data: r.data }, anticipo: dallAnticipo }
         })
     })
+  return sommaRate(rate)
+}
+
+type Rata = { voce: VoceCorso & { totale: number; data: string }; anticipo: number }
+
+/**
+ * Le rate dello stesso annuale (stesso corso, stessa scadenza) scritte su più ricevute sono un pagamento solo. Il
+ * prezzo è il più alto: sulla seconda ricevuta la segreteria a volte scrive solo il resto o la rata. Data e nome sono
+ * della prima, da cui conta il 31 dicembre. I trimestri restano separati: due uguali possono essere due acquisti.
+ */
+function sommaRate(rate: Rata[]): VoceCorso[] {
+  const gruppi = new Map<string, Rata[]>()
+  rate.forEach((r, i) => {
+    const { descrizione, al } = r.voce
+    const chiave = al && eVoceAnnuale(descrizione) ? `${nomeCorso(descrizione)}|${al}` : `sola|${i}`
+    gruppi.set(chiave, [...(gruppi.get(chiave) ?? []), r])
+  })
+  return [...gruppi.values()].map((g) => {
+    if (g.length === 1) return g[0].voce
+    const inOrdine = [...g].sort((a, b) => a.voce.data.localeCompare(b.voce.data) || a.anticipo - b.anticipo)
+    // L'anticipo è «già dato prima»: su una ricevuta successiva può essere la rata della ricevuta di prima, e non si conta due volte.
+    const pagato = inOrdine.reduce((s, { voce, anticipo }) => Math.max(s, anticipo) + voce.totale - voce.mancano - anticipo, 0)
+    const totale = Math.max(...g.map((r) => r.voce.totale))
+    return { ...inOrdine[0].voce, totale, mancano: Math.max(0, totale - pagato) }
+  })
 }
 
 export type ComeCorso = 'pagato' | 'fuori_app' | 'satispay' | 'in_parte' | 'scaduto' | 'fuori_scaduto' | 'da_pagare' | 'da_controllare'
