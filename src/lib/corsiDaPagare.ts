@@ -2,7 +2,7 @@ import { conti, entroAnnuale, euroBreve, eVoceAnnuale, QUOTA, type Ricevuta } fr
 import { voceDelCorso, nomeCorso, type CorsoRef, type Listino } from './listino'
 import { STAGIONE, type VoceCosto } from './costi'
 import { dataLunga } from './sala'
-import { ePiuCorsi } from './nucleo'
+import { CORSO_CHE_COPRE_TUTTI, ePiuCorsi } from './nucleo'
 import type { PersonaSeg } from './segreteria'
 
 /**
@@ -64,6 +64,8 @@ export interface StatoCorso {
   oltre?: boolean
   /** Centesimi: per `in_parte` il totale della voce, per `da_pagare` l'annuale del listino. */
   totale?: number
+  /** Per `in_parte`: la voce, se copre più corsi. Il resto è uno solo (`restiUnaVolta`). */
+  voce?: string
 }
 
 const PAGATI: ComeCorso[] = ['pagato', 'fuori_app', 'satispay']
@@ -83,11 +85,11 @@ const nomiDellaVoce = (v: VoceCosto) => [v.corso, ...v.prezzi.flatMap((p) => (p.
 
 /**
  * I nomi con cui una voce di ricevuta può chiamare un corso: il suo, quelli della sua voce di listino e, se ha
- * l'annuale, «più corsi» (`VOCE_PIU_CORSI`), come `nomi_del_corso` (156).
+ * l'annuale, «più corsi» (`VOCE_PIU_CORSI`). Judo agonisti paga ogni corso. Come `nomi_del_corso` (172).
  */
 export function nomiDel(listino: Listino, c: CorsoRef): string[] {
   const v = voceDelCorso(listino.corsi, c)
-  return [c.nome, ...(v ? nomiDellaVoce(v) : []), ...(conAnnuale(listino, c) ? ['più corsi'] : [])].map(nomeCorso)
+  return [c.nome, ...(v ? nomiDellaVoce(v) : []), ...(conAnnuale(listino, c) ? ['più corsi'] : []), CORSO_CHE_COPRE_TUTTI].map(nomeCorso)
 }
 
 /** Un corso gratuito non si paga: senza voce nel listino, senza un prezzo, o «va bene senza prezzo». */
@@ -100,6 +102,11 @@ export function aPagamento(listino: Listino, c: CorsoRef): boolean {
 export const conAnnuale = (listino: Listino, c: CorsoRef) => !!voceDelCorso(listino.corsi, c)?.prezzi.some((p) => (p.annuale ?? 0) > 0)
 
 const piuLontana = <T extends { al?: string }>(voci: T[]) => [...voci].sort((a, b) => (b.al ?? '9999').localeCompare(a.al ?? '9999'))[0]
+
+const copreTutti = (descrizione: string) => {
+  const f = formulaDi(descrizione)
+  return !!f && (!!f.piu || f.nomi.includes(CORSO_CHE_COPRE_TUTTI))
+}
 
 /** Le voci di ricevuta che pagano il corso, con la loro formula: un annuale «più corsi» vale per ogni corso che ha l'annuale. */
 export function vociDelCorso(voci: VoceCorso[], listino: Listino, c: CorsoRef): Array<VoceCorso & { formula: 'trimestre' | 'annuale' }> {
@@ -132,6 +139,9 @@ export function statoCorsi(
   const ecc = p.pagamento
   const fino = ecc.fino || STAGIONE.quota.al
 
+  // Judo agonisti pagato con Satispay, ricevuta ancora da fare: copre già gli altri corsi (`corso_importo`, 172).
+  const agonistiSatispay = corsi.some((c) => nomeCorso(c.nome) === CORSO_CHE_COPRE_TUTTI && p.satispayCorsi?.includes(c.id))
+
   // Un corso archiviato si guarda al giorno dell'archiviazione: quel che era dovuto resta, dopo non matura più niente.
   const alGiorno = (c: { attivo?: boolean; archiviatoIl?: string }) => (c.attivo === false && c.archiviatoIl && c.archiviatoIl < oggi ? c.archiviatoIl : oggi)
   return corsi
@@ -147,11 +157,11 @@ export function statoCorsi(
       const parte = sue.filter((v) => v.mancano > 0 && (!v.dal || v.dal <= giorno) && (!v.al || v.al >= giorno)).sort((a, b) => a.mancano - b.mancano)[0]
       if (parte) {
         const entro = parte.formula === 'annuale' && parte.data ? entroAnnuale(parte.data) : undefined
-        return { ...base, come: 'in_parte', formula: parte.formula, al: parte.al, mancano: parte.mancano, ...(entro ? { entro, oltre: oggi > entro } : {}), ...(parte.totale ? { totale: parte.totale } : {}) }
+        return { ...base, come: 'in_parte', formula: parte.formula, al: parte.al, mancano: parte.mancano, ...(entro ? { entro, oltre: oggi > entro } : {}), ...(parte.totale ? { totale: parte.totale } : {}), ...(copreTutti(parte.descrizione) ? { voce: parte.descrizione } : {}) }
       }
       if (ecc.stato === 'pagato' && fino >= giorno) return { ...base, come: 'fuori_app', al: fino }
       // La quota pagata dall'area iscritti è dentro `satispay` ma non è l'iscrizione di prima: i corsi no.
-      if ((p.satispay ?? 0) - (p.satispayQuota ?? 0) > 0 || p.satispayCorsi?.includes(c.id)) return { ...base, come: 'satispay' }
+      if ((p.satispay ?? 0) - (p.satispayQuota ?? 0) > 0 || (agonistiSatispay || p.satispayCorsi?.includes(c.id))) return { ...base, come: 'satispay' }
       const finita = piuLontana(sue.filter((v) => v.al && v.al < giorno))
       if (finita) return { ...base, come: 'scaduto', formula: finita.formula, al: finita.al }
       if (ecc.stato === 'pagato' && ecc.fino) return { ...base, come: 'fuori_scaduto', al: ecc.fino }
@@ -161,6 +171,17 @@ export function statoCorsi(
       return { ...base, come: 'da_pagare', ...(annuale ? { totale: Math.round(annuale * 100) } : {}) }
     })
     .sort((a, b) => a.corso.localeCompare(b.corso, 'it'))
+}
+
+/** Il resto di una voce che copre più corsi è uno solo: una riga coi nomi dei corsi insieme, non una per corso. */
+export function restiUnaVolta(stati: ReadonlyArray<StatoCorso>): StatoCorso[] {
+  const fuori: StatoCorso[] = []
+  for (const s of stati) {
+    const i = s.voce ? fuori.findIndex((x) => x.voce === s.voce && x.al === s.al && x.mancano === s.mancano) : -1
+    if (i < 0) fuori.push(s)
+    else fuori[i] = { ...fuori[i], corso: `${fuori[i].corso} + ${s.corso}` }
+  }
+  return fuori
 }
 
 /** Fra gli stati, i corsi non coperti. */
@@ -271,6 +292,6 @@ export function scadenzaCorsi(stati: StatoCorso[] | undefined, oggi: string): Sc
   const dice = (s: StatoCorso, data: (g: string) => string) =>
     s.come === 'in_parte' ? `mancano ${euroBreve(s.mancano ?? 0)}` : !s.al ? 'da pagare' : ROSSI.includes(s.come) ? `scaduto il ${data(s.al)}` : `fino al ${data(s.al)}`
   const tono = eRosso(prima) ? 'rosso' : prima.come === 'in_parte' || inScadenzaCorso(prima.al ?? '', oggi) ? 'giallo' : 'nota'
-  const titolo = conScadenza.map((s) => `${s.corso} ${dice(s, dataLunga)}`).join(' · ')
+  const titolo = restiUnaVolta(conScadenza).map((s) => `${s.corso} ${dice(s, dataLunga)}`).join(' · ')
   return { testo: dice(prima, dataCorta), tono, titolo, ordine: chiave(prima) }
 }

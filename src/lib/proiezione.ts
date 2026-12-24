@@ -75,7 +75,12 @@ export function proiezioneIncassi(
 
   for (const p of persone) {
     if (p.genitoreNonIscritto) continue
-    const metti = (giorno: string, importo: number) => {
+    // Una voce che copre più corsi (Judo agonisti) si paga una volta: ogni sua scadenza conta una volta sola.
+    const contate = new Set<string>()
+    const metti = (giorno: string, importo: number, diChe: string) => {
+      const chiave = `${diChe}|${giorno}`
+      if (contate.has(chiave)) return
+      contate.add(chiave)
       const dove = giorno < oggi ? scaduti : mesi.get(giorno.slice(0, 7))
       if (!dove || !importo) return
       dove.importo += importo
@@ -94,9 +99,10 @@ export function proiezioneIncassi(
       }
       if (s.formula !== 'trimestre' || !s.al || !['pagato', 'in_parte', 'scaduto'].includes(s.come)) continue
       const voce = vociDelCorso(p.vociCorsi ?? [], listino, c).find((v) => v.formula === 'trimestre' && v.al === s.al)
-      if (s.come === 'in_parte') metti(oggi, s.mancano ?? 0)
+      const diChe = voce ? `${voce.descrizione}|${voce.al}` : c.id
+      if (s.come === 'in_parte') metti(oggi, s.mancano ?? 0, `resto ${diChe}`)
       // Un trimestre finito con dei soldi ancora da dare è arretrato anche lui.
-      if (s.come === 'scaduto') metti(s.al, voce?.mancano ?? 0)
+      if (s.come === 'scaduto') metti(s.al, voce?.mancano ?? 0, `resto ${diChe}`)
       const prezzo = voce?.totale || delListino(c)
       if (!prezzo) {
         senza.add(p.id)
@@ -106,7 +112,7 @@ export function proiezioneIncassi(
       const iscritto = p.iscrizioni.filter((i) => i.corsoId === c.id && (!i.al || i.al >= oggi)).map((i) => i.al ?? '9999-12-31').sort().pop() ?? oggi
       const limite = [stagione.al, iscritto, ...(c.attivo === false && c.archiviatoIl ? [c.archiviatoIl] : [])].sort()[0]
       const primo = giornoDopo(s.al)
-      for (let g = primo < stagione.dal ? stagione.dal : primo; g <= limite; g = giornoDopo(fineTrimestre(g))) metti(g, prezzo)
+      for (let g = primo < stagione.dal ? stagione.dal : primo; g <= limite; g = giornoDopo(fineTrimestre(g))) metti(g, prezzo, diChe)
     }
   }
 

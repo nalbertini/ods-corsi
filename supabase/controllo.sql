@@ -809,6 +809,10 @@ select file, cosa, case when c then 'ok' else 'DA LANCIARE' end as stato from (v
   ('171-voci-fisse.sql', 'il segno «costo fisso» sulle voci di uscita, per la proiezione in BILANCIO',
     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'voci_contabili' and column_name = 'fissa')
     and exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'imposta_voce_fissa')
-    and not has_function_privilege('anon', 'public.imposta_voce_fissa(uuid, boolean)', 'execute'))
+    and not has_function_privilege('anon', 'public.imposta_voce_fissa(uuid, boolean)', 'execute')),
+  -- Rifà `nomi_del_corso` del 156 e `corso_importo` del 152: se si rilancia 152 o 156 dopo, va rilanciato anche questo.
+  ('172-judo-agonisti.sql', 'chi ha pagato Judo agonisti ha pagato ogni suo corso anche per l''area iscritti',
+    exists (select 1 from dentro where nome = 'nomi_del_corso' and corpo like '%judo agonisti%')
+    and exists (select 1 from dentro where nome = 'corso_importo' and corpo like '%judo agonisti%'))
 ) as x(file, cosa, c)
 order by file, cosa;

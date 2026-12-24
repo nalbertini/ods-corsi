@@ -9,6 +9,7 @@ import { corsoInSegreteria, quoteConSegreteria, quotaInSegreteria } from './asse
 import { satispayCorsiPerPersona, satispayQuotaPerPersona, satispayPerPersona, saldoPerPersona } from './satispay'
 import { LISTINO_PREDEFINITO, listinoDa, listinoProva, nomeCorso, voceDelCorso } from './listino'
 import { aPagamento, nomiDel } from './corsiDaPagare'
+import { CORSO_CHE_COPRE_TUTTI } from './nucleo'
 import { STAGIONE } from './costi'
 import { SALDO_SPENTO } from './saldoSatispay'
 import { QUOTA_SPENTA } from './quotaSatispay'
@@ -364,7 +365,7 @@ function corsoDaPagareProva(personaId: string, corsoId: string, formula: string 
   // Solo «pagato», fino a fine stagione se senza data, come `statoCorsi`: «in parte» è della quota.
   if (p?.pagamento?.stato === 'pagato' && (p.pagamento.fino || STAGIONE.quota.al) >= oggi) throw new Error('Il corso risulta già pagato fuori dall’app: chiedi alla segreteria')
   // Una quota o un saldo pagati non coprono il corso; l'iscrizione di prima (senza voce) sì.
-  if (pagamentiSatispayProva().some((x) => x.personaId === personaId && x.stato === 'pagato' && !x.ricevutaId && ((x.voce === 'corso' && x.corsoId === corsoId) || (!x.voce && !x.saldoDi))))
+  if (pagamentiSatispayProva().some((x) => x.personaId === personaId && x.stato === 'pagato' && !x.ricevutaId && ((x.voce === 'corso' && (x.corsoId === corsoId || nomeCorso(a.corsi.find((c) => c.id === x.corsoId)?.nome ?? '') === CORSO_CHE_COPRE_TUTTI)) || (!x.voce && !x.saldoDi))))
     throw new Error('Hai già pagato con Satispay: la segreteria prepara la ricevuta')
   return importo
 }

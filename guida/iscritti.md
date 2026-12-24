@@ -127,7 +127,8 @@ Chi ha un nucleo cambia persona toccando il proprio **nome** nel saluto
   lì o paga in palestra. Tornato da Satispay vedi **PAGATO**, e la segreteria
   prepara la ricevuta. Un corso pagato non si offre più, come lo vede la segreteria: anche se
   la ricevuta o il bonifico lo chiamano col nome del listino («Annuale Fitness 2 giorni») o
-  il trimestre pagato comincia più avanti. In prova (`?prova`) Satispay non si apre: chiede
+  il trimestre pagato comincia più avanti. Chi ha pagato **Judo agonisti** non paga gli altri suoi
+  corsi fino alla scadenza. In prova (`?prova`) Satispay non si apre: chiede
   conferma e il pagamento è finto.
   Il titolare del nucleo (tab FAMIGLIA, o la pagina del familiare) vede **PAGA …
   € PER** *nome* (il resto) e **PAGA LA QUOTA … PER** *nome* (e **PAGA … € PER** *nome* in CORSI) per i familiari

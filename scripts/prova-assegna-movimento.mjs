@@ -437,6 +437,14 @@ console.log('\n3f. Più corsi: gli annuali di una persona costano al massimo 660
     [['Judo adulti', 'in_parte', 36000], ['Judo agonisti', 'in_parte', 36000], ['Pesi agonisti', 'in_parte', 36000]])
   ok('…e il dialogo chiede solo i 360,00 € della voce, una volta', prova(() => dovutiDi(conPesi, corsi, listino, oggi, { diretti: due, ricevute: [] }).map((d) => [d.voce, d.manca])), [[PIU, 36000]])
 
+  // 17. Judo agonisti pagato in parte: il resto è della voce, non di ogni corso che copre.
+  const AG = 'Annuale Judo agonisti'
+  const meta = [{ descrizione: AG, dal: '2026-09-01', al: '2027-06-30', mancano: 33000, totale: 66000, data: '2026-09-10' }]
+  ok('Annuale Judo agonisti in parte, con altri 2 corsi: il dialogo chiede i 330,00 € una volta', dovuti(sap(['adulti', 'agonisti', 'prep'], { quote: quotaPagata, vociCorsi: meta })), [[AG, 33000]])
+  ok('…anche se a Judo agonisti non è più iscritto', dovuti(sap(['adulti', 'prep'], { quote: quotaPagata, vociCorsi: meta })), [[AG, 33000]])
+  const trim = [{ descrizione: 'Trimestre Judo agonisti', dal: '2026-11-01', al: '2027-01-31', mancano: 10000, totale: 23000, data: '2026-11-01' }]
+  ok('…e col trimestre in parte, anche per un corso che ha solo l’annuale', dovuti(sap(['prep'], { quote: quotaPagata, vociCorsi: trim })), [['Trimestre Judo agonisti', 10000]])
+
   // 16. Due bonifici assegnati prima di ogni ricevuta: 500,00 € su Judo adulti, poi 160,00 € sulla «più corsi».
   const prima = [diretto('a0', 'sap', 50000, 'Annuale Judo adulti', { movimentoId: 'm0' }), diretto('a1', 'sap', 16000, PIU, { movimentoId: 'm1', data: '2026-10-20' })]
   ok('500,00 € su Judo adulti e 160,00 € sulla «più corsi», senza ricevute: tutti e due pagati', prova(() => B.statoCorsi(conAssegnazioni(sap(['adulti', 'agonisti'], { quote: quotaPagata }), prima, listino, oggi), corsi, listino, oggi).map((s) => [s.corso, s.come])),

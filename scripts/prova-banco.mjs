@@ -383,6 +383,14 @@ titolo('coda del banco')
   const ok1 = (id, cognome, nome, extra = {}) => persona(id, cognome, nome, { quote: PAGATA, ...extra })
 
   ok('tutto a posto: niente', cod({ persone: [ok1('a', 'Rossi', 'Anna')] }), [])
+  const agonista = ok1('b', 'Blu', 'Ugo', {
+    iscrizioni: ['c1', 'c2'].map((corsoId) => ({ corsoId, dal: '2026-09-10' })),
+    vociCorsi: [{ descrizione: 'Annuale Judo agonisti', dal: '2026-09-01', al: '2027-06-30', mancano: 33000 }],
+  })
+  const dueCorsi = [{ id: 'c1', nome: 'Judo 3' }, { id: 'c2', nome: 'Pilates' }]
+  const listinoDue = { quota: 5000, saldoEntro: '2026-08-31', offerte: [], corsi: dueCorsi.map((c) => ({ corso: c.nome, eta: '', orari: [], prezzi: [{ annuale: 300, trimestre: 100 }] })) }
+  const suoi = cod({ persone: [agonista], corsi: dueCorsi, listino: listinoDue }).find((r) => r.id === 'corsi-b')?.sotto ?? ''
+  ok('Judo agonisti in parte: i due corsi uniti e il resto una volta sola', [suoi.includes('Judo 3 + Pilates'), suoi.split('mancano 330').length - 1, suoi.includes(' · ')], [true, 1, false])
   ok('senza niente: niente', cod({}), [])
 
   // (a) gli appelli

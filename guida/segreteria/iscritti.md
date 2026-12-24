@@ -143,6 +143,9 @@ pagato in parte dice **mancano 30 €**, in giallo (rosso se è un annuale non
 chiuso entro il 31 dicembre). Tenendoci
 sopra il mouse si leggono le scadenze di tutti i corsi. Ordinando per **CORSI**
 vengono prima i rossi, poi le scadenze più vicine.
+Chi ha pagato **Judo agonisti**, a trimestre o ad annuale, è a posto con tutti i suoi
+corsi fino a quella scadenza. Se l'annuale è pagato in parte, quel che manca si
+legge una volta sola, coi nomi dei corsi insieme.
 
 La colonna **30 GIORNI** dice quanto è venuto ognuno nell'ultimo mese:
 `6/8` sono sei presenze su otto lezioni avute (i giustificati non contano),

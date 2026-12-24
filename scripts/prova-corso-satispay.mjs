@@ -360,6 +360,26 @@ console.log('\n5. la modalità prova: pagaCorsoProva')
   await nessunaScrittura('un bonifico assegnato «Annuale più corsi»: non si paga di nuovo', 'Il corso risulta già pagato in segreteria: per quel che manca chiedi alla segreteria')
   ok('…e chiPagaCorsi lo dice assegnato', (await aspetta(() => dati.chiPagaCorsi(anna?.id, anna?.id)))?.corsi?.find((c) => c.corsoId === corsoA?.id)?.assegnato, true)
   d.pagamentiDiretti = []
+
+  // Judo agonisti paga ogni corso di chi l'ha pagato, comunque sia arrivato (172-judo-agonisti.sql).
+  riparti([conVoce('Trimestre Judo agonisti', '2026-10-01', '2026-12-31')])
+  await nessunaScrittura('una ricevuta «Trimestre Judo agonisti»: gli altri corsi non si pagano', T_RICEVUTA)
+  ok('…e l\'iscritto li vede pagati', await statoDiAnna(), ['pagato'])
+  riparti([conVoce('Trimestre Pesi agonisti', '2026-10-01', '2026-12-31')])
+  ok('«Trimestre Pesi agonisti» non paga gli altri corsi', inCoda(await tocca(anna, corsoA, 'annuale')), false)
+  riparti()
+  d.pagamentiDiretti = [{ id: 'pd-ago', personaId: anna?.id, data: OGGI_ISO, importo: 66000, metodo: 'Bonifico', voce: 'Annuale Judo agonisti', creatoIl: '2026-10-20T08:00:00Z' }]
+  await nessunaScrittura('un bonifico assegnato «Annuale Judo agonisti»: lo stesso', 'Il corso risulta già pagato in segreteria: per quel che manca chiedi alla segreteria')
+  d.pagamentiDiretti = []
+  const agonisti = { id: 'agonisti', nome: 'Judo agonisti' }
+  riparti()
+  d.corsi.push({ ...corsoA, ...agonisti })
+  d.iscrizioni.push({ corsoId: agonisti.id, personaId: anna?.id, dal: '2026-09-01' })
+  pr.salvaSatispay?.([dalCorso('s-ago', { personaId: anna?.id, corsoId: agonisti.id })])
+  await nessunaScrittura('Judo agonisti pagato con Satispay, senza ricevuta: gli altri corsi non si pagano', T_SATISPAY)
+  pr.salvaSatispay?.([dalCorso('s-b', { personaId: anna?.id, corsoId: corsoB?.id })])
+  ok('…un altro corso pagato con Satispay no: questo si paga', inCoda(await tocca(anna, corsoA, 'annuale')), false)
+  d.corsi = d.corsi.filter((c) => c.id !== agonisti.id)
   li.scordaListinoProva?.()
 }
 

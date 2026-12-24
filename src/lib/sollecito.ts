@@ -2,7 +2,7 @@ import { chiaveGiorno, dataLunga, oraDi } from './sala'
 import { anni, telefonoGiusto } from './richieste'
 import { cifreTelefono } from './vestiario'
 import { euro, euroBreve } from './ricevute'
-import type { StatoCorso } from './corsiDaPagare'
+import { restiUnaVolta, type StatoCorso } from './corsiDaPagare'
 import { titolareSenzaCorsi } from './filtriIscritti'
 import type { PagatoNelVecchio } from './pagatoPrima'
 import { dalCertificato, pagamentoDi, statoCertificato, type Anagrafica, type PersonaSeg, type UltimoSollecito } from './segreteria'
@@ -103,7 +103,7 @@ function cosaManca(p: PersonaSeg, quota: number, oggi: string, opz: OpzioniSolle
         ? { testo: `Quota associativa pagata in parte: mancano ${euro(paga.mancano)} €`, tono: 'giallo', frase: `della quota associativa mancano ${euro(paga.mancano)} €` }
         : { testo: 'Quota associativa pagata in parte', tono: 'giallo', frase: 'la quota associativa è pagata solo in parte' },
     )
-  for (const c of opz.corsi ?? []) {
+  for (const c of restiUnaVolta(opz.corsi ?? [])) {
     const m = motivoCorso(c)
     if (m) fuori.push(m)
   }

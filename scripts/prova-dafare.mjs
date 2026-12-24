@@ -242,6 +242,8 @@ console.log(' corsi scaduti')
       ['Bianchi Marco', 'Pilates: scaduto il 15 ottobre'],
       ['Neri Carla', 'Judo 3: da pagare'],
     ])
+  const agonista = persona('Blu', 'Ugo', { iscrizioni: iscr('judo3', 'pilates'), vociCorsi: [voce('Annuale Judo agonisti', '2027-06-30', 33000)] })
+  ok('due corsi coperti dallo stesso Judo agonisti in parte: una riga sola', f('chiCorsi')([agonista], corsi, listino, OGGI)?.map?.((x) => x.perche.split('Judo 3').length + '/' + x.perche.split(' · ').length), ['2/1'])
   ok('senza ricevute lette: undefined, come corsiScaduti', f('chiCorsi')(persone.map(({ vociCorsi, ...p }) => p), corsi, listino, OGGI), undefined)
 }
 

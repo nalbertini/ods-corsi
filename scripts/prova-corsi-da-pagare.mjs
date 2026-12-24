@@ -429,5 +429,32 @@ console.log('\n23. Più corsi: la voce «Annuale più corsi» copre tutti i cors
   ok('con un trimestre di un altro corso: il trimestre resta suo', riassunto(dei([v(PIU, 66000, 66000), trimestre('Pilates', '2026-10-01', '2027-01-15')], [...tre, { corsoId: 'pilates', dal: '2026-09-16' }])).filter((x) => x[0] === 'Pilates'), [['Pilates', 'pagato', 0]])
 }
 
+console.log('\n24. Judo agonisti: chi lo paga, annuale o trimestre, è coperto per tutti i suoi corsi')
+{
+  const conAgonisti = { ...listino, corsi: [...listino.corsi, { corso: 'Judo agonisti', eta: '', orari: [], prezzi: [{ annuale: 660, trimestre: 230 }] }] }
+  // Pilates ha solo l'annuale: il trimestre di Judo agonisti copre anche lui.
+  const due = [{ corsoId: 'judo3', dal: '2026-09-16' }, { corsoId: 'pilates', dal: '2026-09-16' }]
+  const sc = (voci) => statoCorsi(persona({ ricevute: [ricevuta(voci)], iscrizioni: due }), corsi, conAgonisti, OGGI)
+  const riassunto = (voci) => sc(voci)?.map((x) => [x.corso, x.come, x.mancano ?? 0, x.al])
+  const tri = (dal, al, x) => trimestre('Judo agonisti', dal, al, { prezzo: 23000, pagato: 23000, ...x })
+  const ann = (pagato) => voce('Annuale Judo agonisti', '2026-09-01', '2027-06-30', { prezzo: 66000, pagato })
+  const tutti = (come, mancano, al) => ['Judo 3', 'Pilates'].map((c) => [c, come, mancano, al])
+  ok('trimestre pagato (230,00 €): gli altri corsi sono pagati fino alla sua scadenza', riassunto([tri('2026-12-15', '2027-03-14')]), tutti('pagato', 0, '2027-03-14'))
+  ok('annuale pagato (660,00 €): lo stesso, fino a fine corsi', riassunto([ann(66000)]), tutti('pagato', 0, '2027-06-30'))
+  ok('…e corsiDaPagare è vuoto', corsiDaPagare(persona({ ricevute: [ricevuta([ann(66000)])], iscrizioni: due }), corsi, conAgonisti, OGGI), [])
+  ok('annuale pagato in parte (330,00 €): in parte, mancano 330,00 €', riassunto([ann(33000)]), tutti('in_parte', 33000, '2027-06-30'))
+  ok('trimestre finito: gli altri corsi sono scaduti con lui', riassunto([tri('2026-09-01', '2026-11-30')]), tutti('scaduto', 0, '2026-11-30'))
+  ok('un corso qualunque (Judo kids) non copre gli altri', riassunto([trimestre('Judo kids', '2026-12-01', '2027-02-28')])?.map((x) => x[1]), ['da_pagare', 'da_pagare'])
+  ok('Pesi agonisti non è Judo agonisti: non copre gli altri', riassunto([trimestre('Pesi agonisti', '2026-12-01', '2027-02-28')])?.some((x) => x[1] === 'pagato'), false)
+
+  const satispay = (nome) => statoCorsi(persona({ ricevute: [], iscrizioni: due, satispayCorsi: ['pagato'] }), [...corsi, { id: 'pagato', nome }], conAgonisti, OGGI)?.map((x) => x.come)
+  ok('pagato con Satispay, ricevuta da fare: anche gli altri corsi sono pagati con Satispay', satispay('Judo agonisti'), ['satispay', 'satispay'])
+  ok('…un corso qualunque con Satispay non copre gli altri', satispay('Judo kids'), ['da_pagare', 'da_pagare'])
+
+  const unaVolta = (stati) => m.restiUnaVolta(stati).map((x) => [x.corso, x.mancano ?? 0])
+  ok('il resto della stessa voce si dice una volta, coi nomi dei corsi insieme', unaVolta(sc([ann(33000)])), [['Judo 3 + Pilates', 33000]])
+  ok('due corsi con un resto ciascuno restano due', unaVolta(sc([voce('Annuale Judo 3', '2026-09-01', '2027-06-30', { prezzo: 34000, pagato: 10000 }), voce('Annuale Pilates', '2026-09-01', '2027-06-30', { prezzo: 20000, pagato: 10000 })])), [['Judo 3', 24000], ['Pilates', 10000]])
+}
+
 console.log(guai ? `\n${guai} ${guai === 1 ? 'cosa non torna' : 'cose non tornano'}` : '\nTUTTO A POSTO')
 process.exit(guai ? 1 : 0)
