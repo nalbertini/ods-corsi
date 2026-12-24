@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.265.2 — 25 dicembre 2026
+
+### Risolto
+
+- Le rate dello stesso annuale su più ricevute si sommano, e il resto da pagare è quello vero
+
 ## 0.265.1 — 24 dicembre 2026
 
 ### Risolto
