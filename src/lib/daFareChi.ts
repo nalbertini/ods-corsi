@@ -1,5 +1,5 @@
 import { certificatoAtteso, dalCertificato, mancaLaData, pagamentoDi, senzaCertificatoValido, statoCertificato, certificatoInArrivo, certificatoInScadenza, type PersonaSeg } from './segreteria'
-import { corsiDaPagare, corsiScaduti, testoCorsoBreve } from './corsiDaPagare'
+import { corsiDaPagare, corsiScaduti, restiUnaVolta, testoCorsoBreve } from './corsiDaPagare'
 import { quotaDaIncassare, titolariDi } from './filtriIscritti'
 import type { CorsoRef, Listino } from './listino'
 import type { Richiesta } from './richieste'
@@ -139,7 +139,7 @@ export function chiCorsi(persone: PersonaSeg[], corsi: CorsoRef[], listino: List
   return inOrdine(
     conCorsi,
     (p) => p.scaduti.map((c) => c.al ?? SENZA_DATA).sort()[0],
-    (p) => ({ id: p.id, rosso: false, perche: p.scaduti.map(testoCorsoBreve).join(' · ') }),
+    (p) => ({ id: p.id, rosso: false, perche: restiUnaVolta(p.scaduti).map(testoCorsoBreve).join(' · ') }),
   )
 }
 

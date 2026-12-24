@@ -2,7 +2,7 @@
 // riquadro con lo stato in grande, il dettaglio sotto e i tasti a destra. Qui
 // le parole dei riquadri, perché si provano senza browser.
 import { riassunto, type PagamentoDiretto } from './pagamenti'
-import { inScadenzaCorso, type StatoCorso } from './corsiDaPagare'
+import { inScadenzaCorso, restiUnaVolta, type StatoCorso } from './corsiDaPagare'
 import { stagioneDi } from './costi'
 import { euro, type Ricevuta } from './ricevute'
 import { dataLunga } from './sala'
@@ -114,7 +114,7 @@ export function bollinoCorso(s: StatoCorso, oggi: string): { parola: string; ton
  * di certificato e quota: in maiuscolo come gli altri, importi con due decimali.
  */
 export function timbriCorsi(stati: ReadonlyArray<StatoCorso>): Array<Timbro & { titolo: string }> {
-  return stati.flatMap((s): Array<Timbro & { titolo: string }> => {
+  return restiUnaVolta(stati).flatMap((s): Array<Timbro & { titolo: string }> => {
     const nome = s.corso.toUpperCase()
     switch (s.come) {
       case 'pagato':

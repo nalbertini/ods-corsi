@@ -61,6 +61,12 @@ export const VOCE_PIU_CORSI = 'Annuale più corsi'
 /** È la voce «più corsi», anche scontata, in maiuscolo o senza accento: come la riconosce `nome_corso` (156). */
 export const ePiuCorsi = (voce: string) => nomeCorso(voce) === 'annuale piu corsi'
 
+/**
+ * Il corso che paga anche tutti gli altri della persona, a trimestre o ad annuale: nel listino è «solo in aggiunta» e
+ * costa già il tetto. Scritto come lo lascia `nomeCorso`; nel database è in `nomi_del_corso` (172).
+ */
+export const CORSO_CHE_COPRE_TUTTI = 'judo agonisti'
+
 /** Lo sconto di un annuale che costa `pieno` centesimi. */
 export const importoSconto = (pieno: number) => Math.round(pieno * SCONTO_FAMIGLIA)
 

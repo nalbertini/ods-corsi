@@ -82,6 +82,7 @@ ok('quota scaduta: rosso, fino a quando valeva', sola({ quote: [{ dal: '2025-09-
 ok('corso pagato in parte: i centesimi che mancano', sola({}, { corsi: [{ corsoId: 'c3', corso: 'Judo 1', come: 'in_parte', mancano: 7000, totale: 14000 }] }), [
   { chiave: 'corso-c3', cosa: 'Judo 1', perche: 'Pagati 70,00 € su 140,00 €', parola: 'Pagato in parte', tono: 'giallo', importo: 7000, azione: 'pagamento' },
 ])
+ok('due corsi coperti dallo stesso Judo agonisti in parte: una voce sola, il resto una volta', sola({}, { corsi: ['Judo 3', 'Pilates'].map((corso) => ({ corsoId: corso, corso, come: 'in_parte', mancano: 33000, totale: 66000, al: '2027-06-30', voce: 'Annuale Judo agonisti' })) }).map((v) => [v.cosa, v.importo]), [['Judo 3 + Pilates', 33000]])
 ok('corso scaduto: rosso, da quando', sola({}, { corsi: [{ corsoId: 'c4', corso: 'Judo 1', come: 'scaduto', al: '2026-10-31' }] }), [
   { chiave: 'corso-c4', cosa: 'Judo 1', perche: 'Scaduto il 31/10/2026', parola: 'Da pagare', tono: 'rosso', azione: 'pagamento' },
 ])

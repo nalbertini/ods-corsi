@@ -3,7 +3,7 @@ import { cosaBlocca } from './cosaBlocca'
 import { giornoPerEsteso, oraDi } from './sala'
 import type { LezioneSeg, PersonaSeg } from './segreteria'
 import { senzaCertificatoValido, statoCertificato } from './segreteria'
-import { corsiDaPagare, testoCorsoBreve } from './corsiDaPagare'
+import { corsiDaPagare, restiUnaVolta, testoCorsoBreve } from './corsiDaPagare'
 import { quotaDaIncassare, titolariDi } from './filtriIscritti'
 import type { CorsoRef, Listino } from './listino'
 
@@ -93,7 +93,7 @@ export function codaBanco(i: { appelli: LezioneSeg[]; persone: PersonaSeg[]; ric
       id: `corsi-${p.id}`,
       livello: 'blocca',
       titolo: `${conNome(p)} · ${scoperti.length === 1 ? 'corso' : 'corsi'} da pagare`,
-      sotto: scoperti.map(testoCorsoBreve).join(' · '),
+      sotto: restiUnaVolta(scoperti).map(testoCorsoBreve).join(' · '),
       tasto: 'Fai la ricevuta',
       vai: { voce: 'iscritti', persona: p.id },
     })

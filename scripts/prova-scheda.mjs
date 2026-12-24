@@ -101,6 +101,8 @@ ok('quota da pagare e corso scaduto: vale «DA PAGARE»', scoperti({ ...inRegola
 // Una cifra parziale mentirebbe: se un corso non ha cifra, la linguetta dice solo «DA PAGARE».
 ok('in parte e uno scaduto: «DA PAGARE», non la somma parziale', scoperti(inRegola, [{ corsoId: 'judo', corso: 'Judo 3', come: 'in_parte', mancano: 4000 }, { corsoId: 'mga', corso: 'MGA', come: 'scaduto' }]), { parola: 'DA PAGARE', tono: 'rosso' })
 ok('in parte e un da pagare senza totale: «DA PAGARE»', scoperti(inRegola, [{ corsoId: 'judo', corso: 'Judo 3', come: 'in_parte', mancano: 4000 }, { corsoId: 'mga', corso: 'MGA', come: 'da_pagare' }]), { parola: 'DA PAGARE', tono: 'rosso' })
+const agonisti = (corso) => ({ corsoId: corso, corso, come: 'in_parte', mancano: 33000, totale: 66000, al: '2027-06-30', voce: 'Annuale Judo agonisti' })
+ok('tre corsi coperti dallo stesso Judo agonisti in parte: il resto una volta sola', scoperti(inRegola, ['Judo 3', 'MGA', 'Pilates'].map(agonisti)), { parola: 'MANCANO 330,00 €', tono: 'giallo' })
 ok('nessun corso scoperto: nessun segno', scoperti(inRegola, []), null)
 
 console.log('\nIN MODIFICA su PERSONA')

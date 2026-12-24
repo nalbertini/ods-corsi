@@ -253,7 +253,8 @@ programma solo dalla **stagione in corso**: quello delle stagioni passate resta 
   non conta). Un bonifico da 660,00 € con quattro annuali diventa quota 50,00 € e «Annuale più corsi»
   610,00 €. Un secondo bonifico paga quel che manca alla stessa voce; un annuale aggiunto dopo aver
   raggiunto i 660,00 € costa 0,00 €. Con la voce «Annuale più corsi» l'area iscritti e Satispay vedono
-  pagati tutti i suoi annuali.
+  pagati tutti i suoi annuali. Lo stesso per chi ha pagato **Judo agonisti**, anche a trimestre: gli
+  altri corsi non si propongono, e di un annuale pagato in parte si propone una volta sola quel che manca.
 - Se il bonifico paga una cosa che non è fra quelle da pagare, sotto ogni persona c'è **AGGIUNGI**, con
   le scelte da un tocco, tutte tasti uguali col «+»: la **quota associativa** dell'anno (se non è già una riga e non è già pagata tutta
   nell'app), le voci dei **corsi a cui è iscritta** («Judo 2 annuale», «Judo 2 trimestre»), **Abbigliamento · a mano** e

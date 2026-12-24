@@ -3,7 +3,7 @@
 import { timbriScheda, type CorsoSeg, type PersonaSeg } from './segreteria'
 import { euro } from './ricevute'
 import { timbroTessera } from './tessere'
-import type { StatoCorso } from './corsiDaPagare'
+import { restiUnaVolta, type StatoCorso } from './corsiDaPagare'
 
 export type IdScheda = 'persona' | 'documenti' | 'quota' | 'corsi'
 
@@ -72,7 +72,7 @@ export function segniSchede(
   oggi: string,
   stato: { aperta: IdScheda; inModifica: boolean },
   /** I corsi da pagare (`corsiDaPagare`): con la quota a posto, la QUOTA dice quanto manca. */
-  scoperti: ReadonlyArray<Pick<StatoCorso, 'come' | 'mancano' | 'totale'>> = [],
+  scoperti: ReadonlyArray<StatoCorso> = [],
 ): SegniSchede {
   const t = timbriScheda(p, oggi)
   // Senza le tessere lette (il database non le ha ancora) il timbro non c'è, come nella scheda.
@@ -87,7 +87,7 @@ export function segniSchede(
   const corso = p.attiva && scoperti.length ? (scoperti.every((s) => s.come === 'in_parte' || s.come === 'da_controllare') ? 'giallo' : 'rosso') : null
   // Quel che resta degli in parte più l'annuale di chi non ha pagato niente. Se un corso non ha cifra
   // (scaduto, da controllare, senza annuale) la somma sarebbe parziale: si dice solo DA PAGARE.
-  const cifre = scoperti.map((x) => (x.come === 'in_parte' ? x.mancano : x.come === 'da_pagare' ? x.totale : undefined))
+  const cifre = restiUnaVolta(scoperti).map((x) => (x.come === 'in_parte' ? x.mancano : x.come === 'da_pagare' ? x.totale : undefined))
   const mancano = cifre.every((c) => c !== undefined) ? cifre.reduce((s: number, c) => s + (c ?? 0), 0) : 0
   return {
     persona: stato.inModifica && stato.aperta !== 'persona' ? { parola: 'IN MODIFICA', tono: 'giallo' } : null,

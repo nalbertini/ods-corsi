@@ -1,4 +1,4 @@
-import { type StatoCorso } from './corsiDaPagare'
+import { restiUnaVolta, type StatoCorso } from './corsiDaPagare'
 import { euro } from './ricevute'
 import { cfSesso } from './codiceFiscale'
 import { dataTimbro, GIORNI_CERTIFICATO, pagamentoDi, spostaGiorno, timbriScheda, type PersonaSeg, type PrezzoQuota, type RigaCheManca } from './segreteria'
@@ -103,7 +103,7 @@ function vociDiSala(
   }
   if (q.come === 'scaduto') voci.push({ ...quota, perche: q.fino ? `Valeva fino al ${dataTimbro(q.fino)}` : undefined, parola: 'Scaduta', tono: 'rosso', azione: 'pagamento' })
 
-  voci.push(...corsi.flatMap(vociCorso))
+  voci.push(...restiUnaVolta(corsi).flatMap(vociCorso))
 
   if (tessera && tessera.tono !== 'verde')
     voci.push({ chiave: 'tessera', cosa: 'Tessera', perche: tessera.righe.map((r) => r.testo).join(' · ') || undefined, parola: comeFrase(tessera.parola), tono: tessera.tono, azione: 'tessera' })

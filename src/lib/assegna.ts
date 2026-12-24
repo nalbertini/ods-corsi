@@ -8,7 +8,7 @@ import type { PagamentoDiretto } from './pagamenti'
 import { VOCE_DA_CLASSIFICARE } from './importaPrimaNota'
 import type { VoceStorico } from './movimentiPersona'
 import { QUOTA, centesimi, fineTrimestre, vociDelCorso, vociPronte, type QuotaRicevuta, type Ricevuta, type VoceRicevuta } from './ricevute'
-import { conAnnuale, statoCorsi, type VoceCorso } from './corsiDaPagare'
+import { statoCorsi, type VoceCorso } from './corsiDaPagare'
 import { PIU_CORSI, stagioneDi } from './costi'
 import { fraseGuaio } from './guaio'
 import { ePiuCorsi, scontoDellaVoce, VOCE_PIU_CORSI } from './nucleo'
@@ -528,20 +528,21 @@ export function dovutiDi(p: PersonaSeg, corsi: CorsoRef[], listino: Listino, ogg
     const conFormula = (f = 'annuale') => voci.find((v) => v.descrizione.toLowerCase().startsWith(f))
     // Un corso senza prezzo del trimestre resta sull'annuale.
     const voce = conFormula(formula) ?? (s.come === 'in_parte' ? undefined : conFormula())
-    if (!voce) continue
+    // Il resto di una voce che copre più corsi (`s.voce`) si chiede anche dove il listino non ha quella formula.
+    const descrizione = s.voce ?? voce?.descrizione
+    if (!descrizione) continue
     const dal = p.iscrizioni.find((i) => i.corsoId === s.corsoId)?.dal ?? stagione.corsi.dal
     if (s.come !== 'in_parte') {
+      if (!voce) continue
       const dovuta: VoceDovuta = { personaId: p.id, voce: voce.descrizione, tipo: 'corso', dal, manca: voce.prezzo }
       if (/^annuale\s/i.test(voce.descrizione)) annuali.push({ corso: corso.nome, prezzo: voce.prezzo, voce: dovuta })
       else if (voce.prezzo > 0) fuori.push(dovuta)
       continue
     }
-    // Una voce «più corsi» pagata in parte è di tutti i suoi corsi: si chiede una volta sola.
-    const sua = s.formula === 'annuale' && conAnnuale(listino, corso) ? p.vociCorsi?.find((v) => v.mancano === s.mancano && ePiuCorsi(v.descrizione)) : undefined
-    const descrizione = sua?.descrizione ?? voce.descrizione
+    // Una voce che copre più corsi, pagata in parte, è di tutti i suoi corsi: si chiede una volta sola.
     const gia = fuori.find((d) => d.personaId === p.id && stessa(d.voce, descrizione))
     if (gia) gia.corsi?.push(corso.nome)
-    else if ((s.mancano ?? 0) > 0) fuori.push({ personaId: p.id, voce: descrizione, tipo: 'corso', dal, manca: s.mancano ?? 0, ...(sua ? { corsi: [corso.nome] } : {}) })
+    else if ((s.mancano ?? 0) > 0) fuori.push({ personaId: p.id, voce: descrizione, tipo: 'corso', dal, manca: s.mancano ?? 0, ...(s.voce ? { corsi: [corso.nome] } : {}) })
   }
   const messo = giaSugliAnnuali(p.vociCorsi ?? [], listino, oggi)
   const tutti = annuali.reduce((t, a) => t + a.prezzo, 0)

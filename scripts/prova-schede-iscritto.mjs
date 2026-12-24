@@ -130,6 +130,7 @@ okp('da pagare senza totale: DA PAGARE', tc(corso('da_pagare')), [{ titolo: 'JUD
 for (const come of ['scaduto', 'fuori_scaduto'])
   okp(`${come}: DA PAGARE, scaduto il`, tc(corso(come, { al: '2026-09-30' })), [{ titolo: 'JUDO 3 · DA PAGARE', parola: 'DA PAGARE', tono: 'rosso', righe: [{ testo: 'SCADUTO IL 30/09/2026' }] }])
 okp('da controllare: voce scritta a mano', tc(corso('da_controllare')), [{ titolo: 'JUDO 3 · DA CONTROLLARE', parola: 'DA CONTROLLARE', tono: 'giallo', righe: [{ testo: 'VOCE SCRITTA A MANO' }] }])
+ok('due corsi coperti dallo stesso Judo agonisti in parte: un timbro solo', tc(...['Judo 3', 'Pilates'].map((nome) => corso('in_parte', { corso: nome, mancano: 33000, totale: 66000, al: '2027-06-30', voce: 'Annuale Judo agonisti' })))?.map?.((t) => [t.titolo, t.parola]), [['JUDO 3 + PILATES · MANCANO', '330,00 €']])
 ok('un timbro per corso non pagato, nell’ordine dato', tc(corso('pagato'), corso('da_pagare', { corso: 'MGA' }), corso('da_controllare', { corso: 'Pilates' }))?.map?.((t) => t.titolo), ['MGA · DA PAGARE', 'PILATES · DA CONTROLLARE'])
 
 // ---- 11. Lo storico con i bonifici ------------------------------------------

@@ -202,6 +202,20 @@ console.log('\n7. Costi fissi: le cifre')
   ok('voci senza il campo `fissa`: come non fisse', senzaFlag.totale, 0)
 }
 
+console.log('\nJudo agonisti copre più corsi: il suo trimestre si conta una volta')
+{
+  const c = [...corsi, { id: 'ago', nome: 'Judo agonisti' }]
+  const l = { ...listino, corsi: [...listino.corsi, { corso: 'Judo agonisti', ...prezzi({ annuale: 660, trimestre: 230 }) }] }
+  const solo = [{ corsoId: 'ago', dal: '2026-09-16' }]
+  const tre = [{ corsoId: 'judo3', dal: '2026-09-16', al: '2027-01-31' }, { corsoId: 'kids', dal: '2026-09-16' }, ...solo]
+  const conta = (iscrizioni, x) => { const r = incassi([persona({ iscrizioni, voci: [tri('Judo agonisti', ...x)] })], OGGI, l, c); return [r?.scaduti, pieni(r)] }
+  const pagato = ['2026-12-16', '2027-03-15', { prezzo: 23000 }]
+  ok('rinnovo: 230,00 € a marzo e a giugno, non per tre corsi', conta(tre, pagato), [{ importo: 0, persone: 0 }, [['2027-03', 23000, 1], ['2027-06', 23000, 1]]])
+  ok('…uguale a chi fa solo Judo agonisti', conta(tre, pagato), conta(solo, pagato))
+  const parte = ['2026-12-16', '2027-03-15', { prezzo: 23000, pagato: 13000 }]
+  ok('pagato in parte: i 100,00 € che mancano, una volta', conta(tre, parte), conta(solo, parte))
+}
+
 if (guai) {
   console.log(`\n${guai} COSE NON TORNANO`)
   process.exit(1)

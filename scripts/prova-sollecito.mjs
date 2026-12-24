@@ -360,6 +360,8 @@ console.log('\n26. i corsi: dopo la quota, prima del certificato')
   ok('…e la frase', conCorsi([pilates])?.testo.includes('del corso di Pilates mancano 40 €.'), true)
   ok('da controllare: nessun motivo, nessun sollecito', conCorsi([{ corsoId: 'x', corso: 'X', come: 'da_controllare' }]), null)
   ok('pagato, fuori dall\'app, Satispay: nessun motivo', conCorsi([{ corsoId: 'a', corso: 'A', come: 'pagato', al: '2027-03-15' }, { corsoId: 'b', corso: 'B', come: 'fuori_app', al: '2027-03-15' }, { corsoId: 'c', corso: 'C', come: 'satispay' }]), null)
+  const ago = { come: 'in_parte', formula: 'annuale', al: '2027-06-30', mancano: 33000, voce: 'Annuale Judo agonisti' }
+  ok('una voce in parte che copre due corsi: il resto si chiede una volta', conCorsi([{ corsoId: 'a', corso: 'Judo adulti', ...ago }, { corsoId: 'b', corso: 'Pilates', ...ago }])?.motivi?.map((v) => v.testo), ['Judo adulti + Pilates: pagato in parte, mancano 330 €'])
   const tutto = persona({ nome: 'Laura', certificato: { scade: '2026-03-12', conFile: true } })
   const messaggio = conCorsi([judo3, x], tutto)
   ok('l\'ordine: quota, corsi, certificato', messaggio?.motivi.map((v) => v.testo), ['Quota associativa da pagare: 30,00 €', 'Judo 3: trimestre scaduto il 15 dicembre 2026', 'X: corso da pagare', 'Certificato medico scaduto il 12 marzo 2026'])

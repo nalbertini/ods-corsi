@@ -25,7 +25,7 @@ import { altraDellaCoppia, campiDiversi, coppieDoppioni, cosaPassa, indirizziPer
 import { PagatoPrima } from './PagatoPrima'
 import { CellaSollecito, SollecitoWhatsApp, useSollecito } from './Sollecito'
 import { cellaSollecito, fraseSollecitato, quotaNelVecchioDi } from '../../lib/sollecito'
-import { corsiDaPagare, nonPagati, scadenzaCorsi, statoCorsi, testoCorsoBreve, type StatoCorso } from '../../lib/corsiDaPagare'
+import { corsiDaPagare, nonPagati, restiUnaVolta, scadenzaCorsi, statoCorsi, testoCorsoBreve, type StatoCorso } from '../../lib/corsiDaPagare'
 import { bollinoCorso, iscrizioniDellaScheda, riquadroCertificato, riquadroDocumento } from '../../lib/schedeIscritto'
 import { pagatoNelVecchio, soloQueste } from '../../lib/pagatoPrima'
 import { Icona, ICONE_ISCRITTI } from '../Icons'
@@ -597,7 +597,7 @@ export function Iscritti({
             {ordina(trovati).map((p) => {
               const f = freq.dato?.get(p.id)
               // Col filtro, al posto dei corsi quelli da pagare con la data: si legge chi sollecitare per cosa.
-              const suoi = corsiScaduti ? scopertiDi(p).map(testoCorsoBreve) : suoiCorsi(p).filter((n): n is string => !!n)
+              const suoi = corsiScaduti ? restiUnaVolta(scopertiDi(p)).map(testoCorsoBreve) : suoiCorsi(p).filter((n): n is string => !!n)
               const cella = cellaCorsi(suoi, corsiScaduti)
               // Col filtro le date ci sono già, una per corso.
               const scadenza = corsiScaduti ? null : scadenzaCorsi(statiDi(p), oggi)
