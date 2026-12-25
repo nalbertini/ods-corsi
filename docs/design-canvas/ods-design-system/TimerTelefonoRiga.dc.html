@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+<!-- Un timer pronto nell'apertura dell'app per telefono: il nome e, in chiaro, cosa si fa e quanto dura. Le sigle da sole non dicono niente a chi comincia. `scelto` = quello che parte con AVVIA. -->
+<button style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px; text-align: left; background: {{fondo}}; border: 2px solid {{bordo}}; border-radius: 6px; color: #0d2a3d">
+  <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+    <span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 0.03em">{{nome}}</span>
+    <span style="font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 500; line-height: 1.35; color: #46606f">{{nota}}</span>
+  </span>
+  <span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; color: #14709f">{{durata}}</span>
+</button>
+</x-dc>
+<script data-dc-script data-props='{"nome":{"editor":"text","default":"TABATA"},"nota":{"editor":"text","default":"20″ lavoro, 10″ recupero, 8 volte"},"durata":{"editor":"text","default":"4:10"},"scelto":{"editor":"boolean","default":false},"$preview":{"width":358,"height":80}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const scelto = p.scelto === true || p.scelto === 'true';
+    return { nome: p.nome || 'TABATA', nota: p.nota || '20″ lavoro, 10″ recupero, 8 volte', durata: p.durata ?? '4:10', fondo: scelto ? '#cfe6f4' : '#ffffff', bordo: scelto ? '#14709f' : '#cfe6f4' };
+  }
+}
+</script>
+</body>
+</html>

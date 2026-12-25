@@ -9,6 +9,9 @@ con tutta la sua storia, per integrare meglio le due app. Per ora resta un'app
 a sé — il suo `package.json`, il suo service worker, la sua installazione — ma
 si pubblica insieme a ODS Corsi, nella sottocartella `timer/` dello stesso sito.
 
+In [`timer-app/`](timer-app/README.md) c'è l'app del timer per iPhone e Android,
+per chi si allena: senza accesso e senza rete. Non è ancora negli store.
+
 ## Cosa fa oggi
 
 L'app ha sei indirizzi veri, ognuno con il suo accesso

@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 14px; width: 390px; min-height: 620px; padding: 20px 16px; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"><div style="display: flex; align-items: center; gap: 12px"><button style="min-height: 48px; padding: 0 14px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 18px; font-weight: 700">INDIETRO</button><span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 30px; font-weight: 800">CRONOMETRO</span></div><div style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 120px; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums">2:14</div><div style="display: flex"><button style="flex: 1; min-height: 88px; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-weight: 800; letter-spacing: 0.1em; font-size: 34px; border: 0; background: #14709f; color: #ffffff">PAUSA</button></div><div style="display: flex; gap: 10px"><button style="flex: 1; min-height: 64px; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-weight: 800; letter-spacing: 0.1em; font-size: 24px; background: #ffffff; border: 2px solid #14709f; color: #14709f">GIRO</button><button style="flex: 1; min-height: 64px; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-weight: 800; letter-spacing: 0.1em; font-size: 24px; background: #ffffff; border: 2px solid #14709f; color: #14709f">AZZERA</button></div><dc-import name="TimerGiri" giri="00:38.40|00:38.40;00:41.07|01:19.47;00:36.82|01:56.29" altezza-max="158px" hint-size="100%,131px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":620}}'>class Component extends DCLogic { renderVals() { return {}; } }</script>
+</body>
+</html>

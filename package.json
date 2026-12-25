@@ -27,6 +27,7 @@
     "prova:registro": "node scripts/prova-registro.mjs",
     "prova:presenze-csv": "node scripts/prova-presenze-csv.mjs",
     "prova:robots": "node scripts/prova-robots.mjs",
+    "prova:timer-app": "node scripts/prova-timer-app.mjs",
     "prova:timer-font": "node scripts/prova-timer-font.mjs",
     "prova:timer-accessibilita": "node scripts/prova-timer-accessibilita.mjs",
     "prova:tablet-accessibilita": "node scripts/prova-tablet-accessibilita.mjs",

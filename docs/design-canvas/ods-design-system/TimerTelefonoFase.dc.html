@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+<!-- Il timer in corso nell'app per telefono (timer-app/src/SchermoTimer.tsx): cornice e fascia del colore della fase, cifre grandi, un solo tasto grande.
+     In pausa compaiono FASE PRIMA, FASE DOPO e RICOMINCIA (che c'è anche alla fine): a timer in corso si tocca solo PAUSA, le dita sudate sbagliano.
+     In orizzontale la fascia sta accanto a ESCI, senza il nome, e i tasti vanno in una colonna a destra. -->
+<div style="display: flex; flex-direction: column; width: 100%; min-height: 844px; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; border: 10px solid {{f.tinta}}">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 12px">
+    <button style="min-width: 48px; min-height: 48px; padding: 0 14px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.06em">ESCI</button>
+    <span style="flex: 1; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 24px; font-weight: 700">{{nome}}</span>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; min-height: 72px; margin: 0 12px; background: {{f.tinta}}; color: {{f.su}}; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 0.16em; line-height: 1">{{f.parola}}</div>
+  <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px">
+    <span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-variant-numeric: tabular-nums; font-size: 156px; font-weight: 800; line-height: 0.9; letter-spacing: -0.02em">{{tempo}}</span>
+    <span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 700; text-align: center">{{conta}}</span>
+    <span style="font-size: 18px; font-weight: 500; color: #46606f; text-align: center">{{dopo}}</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px">
+    <sc-if value="{{inPausa}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; gap: 10px"><button style="flex: 1; min-height: 56px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em">FASE PRIMA</button><button style="flex: 1; min-height: 56px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em">FASE DOPO</button></div>
+    </sc-if>
+    <sc-if value="{{ferma}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex"><button style="flex: 1; min-height: 56px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em">RICOMINCIA</button></div>
+    </sc-if>
+    <button style="min-height: 88px; background: {{f.tinta}}; color: {{f.su}}; border: 0; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.14em">{{tasto}}</button>
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"stato":{"editor":"enum","options":["preparati","lavoro","recupero","riposo","pausa","finito"],"default":"lavoro"},"nome":{"editor":"text","default":"TABATA"},"tempo":{"editor":"text","default":"0:14"},"conta":{"editor":"text","default":"VOLTA 3 DI 8"},"dopo":{"editor":"text","default":"Dopo: recupero 0:10 · Finisce tra 2:54"},"$preview":{"width":390,"height":844}}'>
+const FASI = {
+  preparati: ['PREPARATI', '#f4c31b', '#0d2a3d'], lavoro: ['LAVORO', '#b81d1d', '#ffffff'], recupero: ['RECUPERO', '#0b7a33', '#ffffff'],
+  riposo: ['RIPOSO', '#14709f', '#ffffff'], pausa: ['IN PAUSA', '#46606f', '#ffffff'], finito: ['FINITO', '#0b7a33', '#ffffff'],
+};
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const stato = p.stato || 'lavoro';
+    const [parola, tinta, su] = FASI[stato];
+    return { f: { parola, tinta, su }, inPausa: stato === 'pausa', ferma: stato === 'pausa' || stato === 'finito', tasto: stato === 'pausa' ? 'RIPRENDI' : stato === 'finito' ? 'FATTO' : 'PAUSA',
+      nome: p.nome || 'TABATA', tempo: p.tempo || '0:14', conta: p.conta ?? 'VOLTA 3 DI 8', dopo: p.dopo ?? 'Dopo: recupero 0:10 · Finisce tra 2:54' };
+  }
+}
+</script>
+</body>
+</html>

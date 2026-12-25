@@ -1,0 +1,76 @@
+{
+ "pages": [
+  {
+   "id": "page-1",
+   "name": "App timer per telefono"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Main.dc.html",
+   "title": "Apertura",
+   "x": 0,
+   "y": 300,
+   "page": "page-1"
+  },
+  {
+   "file": "Regola.dc.html",
+   "title": "Regola gli intervalli",
+   "x": 470,
+   "y": 300,
+   "page": "page-1"
+  },
+  {
+   "file": "Conto.dc.html",
+   "title": "Conto alla rovescia",
+   "x": 940,
+   "y": 300,
+   "page": "page-1"
+  },
+  {
+   "file": "Cronometro.dc.html",
+   "title": "Cronometro",
+   "x": 1410,
+   "y": 300,
+   "page": "page-1"
+  },
+  {
+   "file": "Lavoro.dc.html",
+   "title": "Lavoro",
+   "x": 0,
+   "y": 1300,
+   "page": "page-1"
+  },
+  {
+   "file": "Recupero.dc.html",
+   "title": "Recupero",
+   "x": 470,
+   "y": 1300,
+   "page": "page-1"
+  },
+  {
+   "file": "Pausa.dc.html",
+   "title": "In pausa",
+   "x": 940,
+   "y": 1300,
+   "page": "page-1"
+  },
+  {
+   "file": "Finito.dc.html",
+   "title": "Finito",
+   "x": 1410,
+   "y": 1300,
+   "page": "page-1"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "titolo",
+   "kind": "title1",
+   "x": 0,
+   "y": 0,
+   "maxW": 1800,
+   "text": "Il timer della palestra come app per iPhone e Android"
+  }
+ ]
+}

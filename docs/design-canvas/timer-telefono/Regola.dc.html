@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 14px; width: 390px; min-height: 844px; padding: 20px 16px; background: #eef5fa; color: #0d2a3d; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"><div style="display: flex; align-items: center; gap: 12px"><button style="min-height: 48px; padding: 0 14px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 18px; font-weight: 700">INDIETRO</button><span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 30px; font-weight: 800">TABATA</span></div><dc-import name="TimerCella" campo="prepare" valore="20" hint-size="100%,98px"></dc-import><dc-import name="TimerCella" campo="work" valore="20" hint-size="100%,98px"></dc-import><dc-import name="TimerCella" campo="rest" valore="10" hint-size="100%,98px"></dc-import><dc-import name="TimerCella" campo="rounds" valore="8" hint-size="100%,98px"></dc-import><button style="min-height: 56px; background: #ffffff; border: 2px solid #14709f; color: #14709f; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em">PIÙ SERIE</button><span style="font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 28px; font-weight: 700; text-align: center">DURA 4:10</span><button style="width: 100%; min-height: 88px; background: #b81d1d; color: #ffffff; border: 0; border-radius: 6px; font-family: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: 0.14em">AVVIA</button></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>class Component extends DCLogic { renderVals() { return {}; } }</script>
+</body>
+</html>
