@@ -118,6 +118,7 @@ const PRINCIPALE = [
   { id: 'timer-sito', nome: 'Timer · pagina TIMER istruttori nel look del sito', cartella: 'timer-sito' },
   { id: 'timer-musica', nome: 'Timer · musica', cartella: 'timer-musica' },
   { id: 'timer-youtube', nome: 'Timer · YouTube', cartella: 'timer-youtube' },
+  { id: 'timer-telefono', nome: 'Timer · app per iPhone e Android', cartella: 'timer-telefono' },
   { id: 'moduli-pdf', nome: 'Moduli PDF · carta (proposta)', cartella: 'moduli-pdf' },
   { id: 'carta-intestata', nome: 'Carta intestata · lettera e moduli', cartella: 'carta-intestata' },
   { id: 'carta-intestata-documenti', nome: 'Carta intestata · ricevute, bilancio, cassa e report', cartella: 'carta-intestata-documenti' },

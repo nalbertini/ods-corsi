@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Timer ODS",
+    "slug": "timer-ods",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icone/icona.png",
+    "ios": {
+      "bundleIdentifier": "it.officinedellosport.timer",
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "it",
+        "UIBackgroundModes": ["audio"],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "it.officinedellosport.timer",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icone/primo-piano.png",
+        "backgroundColor": "#121212"
+      },
+      "permissions": ["android.permission.VIBRATE", "android.permission.USE_EXACT_ALARM"]
+    },
+    "plugins": [
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }],
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false,
+          "sounds": [
+            "./assets/suoni/lavoro.wav",
+            "./assets/suoni/recupero.wav",
+            "./assets/suoni/riposo.wav",
+            "./assets/suoni/fine.wav"
+          ]
+        }
+      ]
+    ]
+  }
+}

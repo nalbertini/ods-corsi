@@ -180,6 +180,8 @@ Google, e vale solo per i mockup.
 | `TimerDurate` | Le sei durate del conto alla rovescia (`.al-volo-scelte`), con quella scelta accesa |
 | `TimerSegmenti` | `.segmenti` e `.livello` delle impostazioni del timer: voci, attiva, colonne, tono blu o giallo |
 | `TimerInterruttore` | `Toggle` delle impostazioni del timer: nome, nota, acceso o spento |
+| `TimerTelefonoFase` | il timer in corso nell'app per telefono: stato (preparati, lavoro, recupero, riposo, pausa, finito), nome, tempo, conta, dopo |
+| `TimerTelefonoRiga` | una riga dell'apertura nell'app per telefono: nome, nota, durata, scelto |
 | `TabletTendina` | La tendina CORSO aperta dell'area istruttore (`.tb-select`); il `<select>` vero è del sistema |
 | `TabletProvaPannello` | `PannelloProve` con stile tablet (`Prove.tsx`): CHI VIENE A PROVARE alzato per il dito, campi su tre colonne e già venuti sotto |
 | `Chiudibile` | COSTRUITA (`Presenze.tsx`, `../presenze-riorganizzata/`): la testata di una sezione lunga che si apre e si chiude (`.sg-chiudibile`, `<details>`): `titolo` spaziato col conto, `nota`, filo, ⌄ / ⌃ (`aperta`), `allarme` con la barra rossa a sinistra; in PRESENZE: APPELLI MANCANTI (aperta se ce ne sono), PROVE, REGISTRO DEL MESE (chiusi); `tema` solo sito |
