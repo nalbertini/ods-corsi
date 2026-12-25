@@ -10,6 +10,12 @@ aggiorna da sola a ogni pubblicazione: le più recenti sono in cima.
 - **Risolto**: qualcosa che non funzionava e ora va.
 - **Modificato**: il resto, cose che funzionano in modo diverso o meglio.
 
+## 0.265.3 — 25 dicembre 2026
+
+### Modificato
+
+- L'app del timer per iPhone e Android, da provare
+
 ## 0.265.2 — 25 dicembre 2026
 
 ### Risolto
